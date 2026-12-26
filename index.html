@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f6f5f0">
+  <meta name="description" content="SG GST 9% & ++ Bill Calc — Singapore 9% GST inclusive/exclusive converter, dining 10% service charge + 9% GST (19.9% ++) bill splitter, and FY2026 U-Save / GSTV / CDC tier reference.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="SG GST 9% & ++ Bill Calc">
+  <meta property="og:description" content="Offline Singapore 9% GST converter, dining ++ (19.9%) bill splitter, and FY2026 U-Save / GSTV / CDC voucher reference.">
+  <title>SG GST 9% &amp; ++ Bill Calc</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./calc.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">SG GST 9% &amp; ++ Bill Calc</strong>
+          <span class="region-badge" data-text="regionBadge">SG Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <nav class="mode-tabs" role="tablist" aria-label="Calculator modes">
+      <button id="tabBill" type="button" role="tab" class="tab-btn" data-tab="bill" aria-selected="true" data-text="tabBill">++ Bill Split</button>
+      <button id="tabGst" type="button" role="tab" class="tab-btn" data-tab="gst" aria-selected="false" data-text="tabGst">9% GST</button>
+      <button id="tabTiers" type="button" role="tab" class="tab-btn" data-tab="tiers" aria-selected="false" data-text="tabTiers">U-Save · GSTV · CDC</button>
+    </nav>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span id="heroLabel" class="label">Per person payable</span>
+        <span id="statusPill" class="status-pill">++ (19.9%)</span>
+      </div>
+      <div class="hero-metric">
+        <output id="heroValue" dir="ltr">S$0.00</output>
+      </div>
+      <div class="hero-foot">
+        <span id="heroSub" class="muted num"></span>
+      </div>
+    </section>
+
+    <section id="billPanel" class="card workspace-card">
+      <div class="field">
+        <span class="label" data-text="chargeModeLabel">Dining charge tier</span>
+        <div class="seg-row seg-3" role="group">
+          <button type="button" class="seg-btn" data-charge="plusplus" data-text="modePlusPlus">++ (10% SC + 9% GST = 19.9%)</button>
+          <button type="button" class="seg-btn" data-charge="gst_only" data-text="modeGstOnly">+9% GST only (no SC)</button>
+          <button type="button" class="seg-btn" data-charge="nett" data-text="modeNett">Nett (inclusive)</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="billDirLabel">Calculation direction</span>
+        <div class="seg-row seg-2" role="group">
+          <button type="button" class="seg-btn" data-bill-dir="forward" data-text="dirForward">Menu price → Final total</button>
+          <button type="button" class="seg-btn" data-bill-dir="reverse" data-text="dirReverse">Receipt total → Menu base</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label id="billAmountLabel" for="billAmount" class="label" data-text="billAmountLabel">Menu subtotal (SGD)</label>
+        <div class="stepper">
+          <button id="billDown" type="button" aria-label="-10">−10</button>
+          <input id="billAmount" type="number" inputmode="decimal" min="0" max="100000000" step="0.5" value="60">
+          <button id="billUp" type="button" aria-label="+10">+10</button>
+        </div>
+        <div class="preset-row" role="group" aria-label="Quick bill amounts">
+          <button type="button" class="pill-sm" data-bill-preset="18">$18</button>
+          <button type="button" class="pill-sm" data-bill-preset="30">$30</button>
+          <button type="button" class="pill-sm" data-bill-preset="60">$60</button>
+          <button type="button" class="pill-sm" data-bill-preset="120">$120</button>
+        </div>
+      </div>
+
+      <div class="split-grid">
+        <div class="field">
+          <label for="paxInput" class="label" data-text="paxLabel">Split by pax</label>
+          <div class="stepper">
+            <button id="paxDown" type="button" aria-label="-1">−1</button>
+            <input id="paxInput" type="number" inputmode="numeric" min="1" max="50" step="1" value="2">
+            <button id="paxUp" type="button" aria-label="+1">+1</button>
+          </div>
+          <div class="preset-row" role="group" aria-label="Quick pax">
+            <button type="button" class="pill-sm" data-pax-preset="1">1</button>
+            <button type="button" class="pill-sm" data-pax-preset="2">2</button>
+            <button type="button" class="pill-sm" data-pax-preset="4">4</button>
+            <button type="button" class="pill-sm" data-pax-preset="6">6</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="voucherInput" class="label" data-text="voucherLabel">CDC / voucher offset (SGD)</label>
+          <div class="stepper">
+            <button id="voucherDown" type="button" aria-label="-5">−5</button>
+            <input id="voucherInput" type="number" inputmode="decimal" min="0" max="100000" step="1" value="0">
+            <button id="voucherUp" type="button" aria-label="+5">+5</button>
+          </div>
+          <div class="preset-row" role="group" aria-label="Quick vouchers">
+            <button type="button" class="pill-sm" data-voucher-preset="0">$0</button>
+            <button type="button" class="pill-sm" data-voucher-preset="10">$10</button>
+            <button type="button" class="pill-sm" data-voucher-preset="20">$20</button>
+            <button type="button" class="pill-sm" data-voucher-preset="50">$50</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="breakdown-grid">
+        <div class="bd-cell">
+          <span data-text="bdBase">Menu base</span>
+          <strong id="bdBase" class="num" dir="ltr">S$0.00</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdSc">10% Service charge</span>
+          <strong id="bdSc" class="num" dir="ltr">S$0.00</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdGst">9% GST (on Sub+SC)</span>
+          <strong id="bdGst" class="num" dir="ltr">S$0.00</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdTotal">Final total</span>
+          <strong id="bdTotal" class="num accent-text" dir="ltr">S$0.00</strong>
+        </div>
+      </div>
+    </section>
+
+    <section id="gstPanel" class="card workspace-card" hidden>
+      <div class="field">
+        <span class="label" data-text="gstDirLabel">9% GST conversion</span>
+        <div class="seg-row seg-2" role="group">
+          <button type="button" class="seg-btn" data-gst-dir="excl_to_incl" data-text="gstDirExclToIncl">Add 9% GST (Excl → Incl)</button>
+          <button type="button" class="seg-btn" data-gst-dir="incl_to_excl" data-text="gstDirInclToExcl">Extract 9% GST (Incl → Excl)</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label id="gstAmountLabel" for="gstAmount" class="label" data-text="gstAmountExclLabel">GST-exclusive amount (SGD)</label>
+        <div class="stepper">
+          <button id="gstDown" type="button" aria-label="-10">−10</button>
+          <input id="gstAmount" type="number" inputmode="decimal" min="0" max="100000000" step="1" value="100">
+          <button id="gstUp" type="button" aria-label="+10">+10</button>
+        </div>
+        <div class="preset-row" role="group" aria-label="Quick GST amounts">
+          <button type="button" class="pill-sm" data-gst-preset="50">$50</button>
+          <button type="button" class="pill-sm" data-gst-preset="100">$100</button>
+          <button type="button" class="pill-sm" data-gst-preset="500">$500</button>
+          <button type="button" class="pill-sm" data-gst-preset="1000">$1000</button>
+        </div>
+      </div>
+
+      <div class="breakdown-grid breakdown-3">
+        <div class="bd-cell">
+          <span data-text="bdGstExcl">Excl. GST</span>
+          <strong id="bdGstExcl" class="num" dir="ltr">S$0.00</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdGstTax">9% GST</span>
+          <strong id="bdGstTax" class="num" dir="ltr">S$0.00</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdGstIncl">Incl. GST</span>
+          <strong id="bdGstIncl" class="num accent-text" dir="ltr">S$0.00</strong>
+        </div>
+      </div>
+    </section>
+
+    <section id="tiersPanel" class="card workspace-card" hidden>
+      <div class="field">
+        <span class="label" data-text="flatTypeLabel">HDB flat type (U-Save FY2026)</span>
+        <div class="seg-row seg-3" role="group">
+          <button type="button" class="seg-btn" data-flat="1-2" data-text="flat12">1–2 Rm</button>
+          <button type="button" class="seg-btn" data-flat="3" data-text="flat3">3-Rm</button>
+          <button type="button" class="seg-btn" data-flat="4" data-text="flat4">4-Rm</button>
+          <button type="button" class="seg-btn" data-flat="5" data-text="flat5">5-Rm</button>
+          <button type="button" class="seg-btn" data-flat="exec" data-text="flatExec">Exec / MG</button>
+          <button type="button" class="seg-btn" data-flat="private" data-text="flatPrivate">Private</button>
+        </div>
+      </div>
+
+      <div class="split-grid">
+        <div class="field">
+          <span class="label" data-text="incomeTierLabel">Assessable Income (AI, GSTV Cash)</span>
+          <div class="seg-row seg-2" role="group">
+            <button type="button" class="seg-btn" data-income="under39k" data-text="incomeUnder39">≤ S$39,000</button>
+            <button type="button" class="seg-btn" data-income="over39k" data-text="incomeOver39">&gt; S$39,000</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="label" data-text="avTierLabel">Home Annual Value (AV)</span>
+          <div class="seg-row seg-3" role="group">
+            <button type="button" class="seg-btn" data-av="le21k" data-text="avLe21">≤ S$21,000</button>
+            <button type="button" class="seg-btn" data-av="21to31k" data-text="av21to31">S$21k–31k</button>
+            <button type="button" class="seg-btn" data-av="gt31k" data-text="avGt31">&gt; S$31,000</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="tier-cards">
+        <div class="tier-card">
+          <div class="tier-card-head">
+            <strong data-text="tierUSaveTitle">GSTV – U-Save (FY2026)</strong>
+            <span id="tierUSaveAmt" class="tier-val num" dir="ltr">S$0</span>
+          </div>
+          <p id="tierUSaveDesc" class="muted"></p>
+        </div>
+        <div class="tier-card">
+          <div class="tier-card-head">
+            <strong data-text="tierCashTitle">GSTV – Cash (August Payout)</strong>
+            <span id="tierCashAmt" class="tier-val num" dir="ltr">S$0</span>
+          </div>
+          <p class="muted" data-text="tierCashDetail"></p>
+        </div>
+        <div class="tier-card">
+          <div class="tier-card-head">
+            <strong data-text="tierCdcTitle">CDC Vouchers 2026</strong>
+            <span id="tierCdcAmt" class="tier-val num" dir="ltr">S$800</span>
+          </div>
+          <p class="muted" data-text="tierCdcDetail"></p>
+        </div>
+      </div>
+
+      <div class="tier-table-wrap">
+        <div class="label" data-text="tierTableTitle">FY2026 Official U-Save Reference</div>
+        <table class="tier-table">
+          <thead>
+            <tr>
+              <th data-text="tierColFlat">HDB Flat</th>
+              <th data-text="tierColAnnual">FY2026 Total</th>
+              <th data-text="tierColQuarter">Avg / Quarter</th>
+            </tr>
+          </thead>
+          <tbody id="tierTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card footer-actions">
+      <div class="action-row">
+        <button id="copySummary" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-text="copySummary">Copy summary</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; SG Constants</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <button id="share" type="button" data-text="share">Share this calculator</button>
+
+    <section class="help-section">
+      <h3 data-text="formulaHeading">Why ++ Equals 19.9% &amp; Official SG Sources</h3>
+      <p data-text="formulaNote"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="sg-cdc-gst.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=sg-cdc-gst&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+</body>
+</html>
