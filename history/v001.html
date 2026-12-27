@@ -1,0 +1,1989 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f6f5f0">
+  <meta name="description" content="SG GST 9% & ++ Bill Calc — Singapore 9% GST inclusive/exclusive converter, dining 10% service charge + 9% GST (19.9% ++) bill splitter, and FY2026 U-Save / GSTV / CDC tier reference.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="SG GST 9% & ++ Bill Calc">
+  <meta property="og:description" content="Offline Singapore 9% GST converter, dining ++ (19.9%) bill splitter, and FY2026 U-Save / GSTV / CDC voucher reference.">
+  <title>SG GST 9% &amp; ++ Bill Calc</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f6f5f0;
+  --surface: #fffefb;
+  --ink: #1f2924;
+  --muted: #55615a;
+  --accent: #1d5c4f;
+  --accent-soft: #e4f0ec;
+  --gold: #8c5a10;
+  --gold-soft: #faf2e1;
+  --line: #e1dfd5;
+  --soft: #ebe9df;
+  --radius: 14px;
+  --tap-min: 44px;
+  font: 100%/1.45 system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+* { box-sizing: border-box }
+
+:root { --top-gap: 40px }
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(40px, 6svh, 72px) }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 28px }
+}
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  justify-items: center;
+}
+
+main {
+  width: min(100%, 46rem);
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.title-row strong {
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.region-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.ver-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 0.82rem;
+  color: var(--muted);
+  user-select: text;
+}
+
+.beta-tag { color: var(--muted); font-weight: 500 }
+.byline { color: var(--muted); opacity: 0.85 }
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+button, select, input[type="number"], #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  font: inherit;
+  border: 0;
+  border-radius: 11px;
+  background: var(--soft);
+  color: inherit;
+  padding: 8px 10px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+#language {
+  min-width: max(7.2rem, 110px);
+  max-width: none;
+  white-space: nowrap;
+  font-size: 0.94rem;
+}
+
+button:active { filter: brightness(0.92) }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+
+.mode-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  background: var(--soft);
+  padding: 4px;
+  border-radius: 13px;
+  border: 1px solid var(--line);
+}
+
+.tab-btn {
+  min-height: 44px;
+  padding: 8px 6px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  background: transparent;
+  color: var(--muted);
+  border-radius: 9px;
+}
+
+.tab-btn[aria-selected="true"] {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: 0 1px 3px #00000014;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.card[hidden] { display: none }
+
+.hero-card { gap: 8px }
+
+.hero-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.label {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.status-pill {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.hero-metric {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+#heroValue {
+  font-size: clamp(2.1rem, 7vw, 2.9rem);
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.hero-foot {
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 0.9rem;
+}
+
+.num { font-variant-numeric: tabular-nums }
+.muted { color: var(--muted); font-size: 0.84rem; margin: 0 }
+.accent-text { color: var(--accent) }
+
+.field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.seg-row {
+  display: grid;
+  gap: 6px;
+}
+.seg-2 { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+.seg-3 { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+
+.seg-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 8px;
+  min-height: 46px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  text-align: center;
+  line-height: 1.25;
+}
+
+.seg-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.stepper {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+}
+
+.stepper button {
+  min-width: 48px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  background: var(--soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.stepper input[type="number"] {
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+  font-weight: 700;
+  font-size: 1.05rem;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  cursor: text;
+}
+
+.preset-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.pill-sm {
+  min-height: 44px;
+  padding: 6px 8px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.pill-sm[aria-pressed="true"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.split-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.breakdown-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.breakdown-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.bd-cell {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 10px;
+  display: grid;
+  gap: 2px;
+}
+
+.bd-cell span {
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.bd-cell strong {
+  font-size: 0.96rem;
+}
+
+.tier-cards {
+  display: grid;
+  gap: 8px;
+}
+
+.tier-card {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: grid;
+  gap: 4px;
+}
+
+.tier-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tier-val {
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.tier-table-wrap {
+  display: grid;
+  gap: 6px;
+}
+
+.tier-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.tier-table th, .tier-table td {
+  text-align: left;
+  padding: 7px 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.tier-table th {
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 0.78rem;
+}
+
+.tier-table tr.active-row {
+  background: var(--accent-soft);
+  font-weight: 700;
+}
+
+.action-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.btn-secondary {
+  flex: 1 1 12rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 600;
+  background: var(--soft);
+  border: 1px solid var(--line);
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  padding: 8px 14px;
+}
+
+.btn-ico {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+.disclaimer {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+@media (max-width: 600px) {
+  .seg-3 { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .seg-2 { grid-template-columns: 1fr }
+  .split-grid { grid-template-columns: 1fr }
+  .breakdown-grid, .breakdown-3 { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+}
+
+dialog {
+  color: inherit;
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+dialog::backdrop { background: #1f29244d }
+dialog form { display: flex; align-items: center; justify-content: space-between; gap: 10px }
+h2 { margin: 0 }
+h3 { margin: 1rem 0 .25rem; font-size: 1rem }
+p { margin-top: .25rem }
+
+#share {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  margin-bottom: 10px;
+  font-weight: 600;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid var(--accent);
+}
+
+.help-section {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+#offline { display: block; margin-top: 1rem; text-align: center; text-decoration: none }
+footer { border-top: 1px solid #d3d3c9; margin-top: 1.5rem; padding-top: 1rem; font-size: .92rem }
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem }
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center }
+footer a, summary { color: var(--accent); cursor: pointer }
+pre { white-space: pre-wrap; overflow-wrap: anywhere }
+
+#update[hidden] { display: none }
+#update { max-width: 100%; padding: 8px 12px; border-radius: 10px; background: var(--soft); overflow-wrap: anywhere; margin-top: 12px }
+#update:disabled { opacity: .6 }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: .94rem }
+#offline { overflow-wrap: anywhere }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line, #d3d3c9); overflow-wrap: anywhere }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer }
+#versions[open] { padding-bottom: 10px }
+#versions p { margin: 6px 0 12px; font-size: .94rem; line-height: 1.5 }
+.current-version { font-weight: 600 }
+#pastVersions { list-style: none; padding: 0; margin: 0 }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line, #d3d3c9); flex-wrap: wrap }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums }
+#pastVersions time { display: block; font-weight: 400; font-size: .85rem; color: var(--muted) }
+#pastVersions a, #allVersions { display: flex; align-items: center; justify-content: center; font: inherit; color: inherit; background: var(--soft); text-decoration: none; padding: 8px 12px; border-radius: 12px; min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100% }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer }
+#versions [hidden] { display: none }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px }
+#pastVersions a:active { opacity: .72 }
+
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: .92rem;
+  max-width: min(92vw, 26rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  box-shadow: 0 6px 20px #0003;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .18s ease;
+}
+#toast:popover-open, #toast.show { opacity: 1 }
+#toast.has-action { pointer-events: auto }
+#undoBtn[hidden] { display: none }
+#undoBtn {
+  min-width: auto;
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">SG GST 9% &amp; ++ Bill Calc</strong>
+          <span class="region-badge" data-text="regionBadge">SG Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <nav class="mode-tabs" role="tablist" aria-label="Calculator modes">
+      <button id="tabBill" type="button" role="tab" class="tab-btn" data-tab="bill" aria-selected="true" data-text="tabBill">++ Bill Split</button>
+      <button id="tabGst" type="button" role="tab" class="tab-btn" data-tab="gst" aria-selected="false" data-text="tabGst">9% GST</button>
+      <button id="tabTiers" type="button" role="tab" class="tab-btn" data-tab="tiers" aria-selected="false" data-text="tabTiers">U-Save · GSTV · CDC</button>
+    </nav>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span id="heroLabel" class="label">Per person payable</span>
+        <span id="statusPill" class="status-pill">++ (19.9%)</span>
+      </div>
+      <div class="hero-metric">
+        <output id="heroValue" dir="ltr">S$0.00</output>
+      </div>
+      <div class="hero-foot">
+        <span id="heroSub" class="muted num"></span>
+      </div>
+    </section>
+
+    <section id="billPanel" class="card workspace-card">
+      <div class="field">
+        <span class="label" data-text="chargeModeLabel">Dining charge tier</span>
+        <div class="seg-row seg-3" role="group">
+          <button type="button" class="seg-btn" data-charge="plusplus" data-text="modePlusPlus">++ (10% SC + 9% GST = 19.9%)</button>
+          <button type="button" class="seg-btn" data-charge="gst_only" data-text="modeGstOnly">+9% GST only (no SC)</button>
+          <button type="button" class="seg-btn" data-charge="nett" data-text="modeNett">Nett (inclusive)</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="billDirLabel">Calculation direction</span>
+        <div class="seg-row seg-2" role="group">
+          <button type="button" class="seg-btn" data-bill-dir="forward" data-text="dirForward">Menu price → Final total</button>
+          <button type="button" class="seg-btn" data-bill-dir="reverse" data-text="dirReverse">Receipt total → Menu base</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label id="billAmountLabel" for="billAmount" class="label" data-text="billAmountLabel">Menu subtotal (SGD)</label>
+        <div class="stepper">
+          <button id="billDown" type="button" aria-label="-10">−10</button>
+          <input id="billAmount" type="number" inputmode="decimal" min="0" max="100000000" step="0.5" value="60">
+          <button id="billUp" type="button" aria-label="+10">+10</button>
+        </div>
+        <div class="preset-row" role="group" aria-label="Quick bill amounts">
+          <button type="button" class="pill-sm" data-bill-preset="18">$18</button>
+          <button type="button" class="pill-sm" data-bill-preset="30">$30</button>
+          <button type="button" class="pill-sm" data-bill-preset="60">$60</button>
+          <button type="button" class="pill-sm" data-bill-preset="120">$120</button>
+        </div>
+      </div>
+
+      <div class="split-grid">
+        <div class="field">
+          <label for="paxInput" class="label" data-text="paxLabel">Split by pax</label>
+          <div class="stepper">
+            <button id="paxDown" type="button" aria-label="-1">−1</button>
+            <input id="paxInput" type="number" inputmode="numeric" min="1" max="50" step="1" value="2">
+            <button id="paxUp" type="button" aria-label="+1">+1</button>
+          </div>
+          <div class="preset-row" role="group" aria-label="Quick pax">
+            <button type="button" class="pill-sm" data-pax-preset="1">1</button>
+            <button type="button" class="pill-sm" data-pax-preset="2">2</button>
+            <button type="button" class="pill-sm" data-pax-preset="4">4</button>
+            <button type="button" class="pill-sm" data-pax-preset="6">6</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="voucherInput" class="label" data-text="voucherLabel">CDC / voucher offset (SGD)</label>
+          <div class="stepper">
+            <button id="voucherDown" type="button" aria-label="-5">−5</button>
+            <input id="voucherInput" type="number" inputmode="decimal" min="0" max="100000" step="1" value="0">
+            <button id="voucherUp" type="button" aria-label="+5">+5</button>
+          </div>
+          <div class="preset-row" role="group" aria-label="Quick vouchers">
+            <button type="button" class="pill-sm" data-voucher-preset="0">$0</button>
+            <button type="button" class="pill-sm" data-voucher-preset="10">$10</button>
+            <button type="button" class="pill-sm" data-voucher-preset="20">$20</button>
+            <button type="button" class="pill-sm" data-voucher-preset="50">$50</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="breakdown-grid">
+        <div class="bd-cell">
+          <span data-text="bdBase">Menu base</span>
+          <strong id="bdBase" class="num" dir="ltr">S$0.00</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdSc">10% Service charge</span>
+          <strong id="bdSc" class="num" dir="ltr">S$0.00</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdGst">9% GST (on Sub+SC)</span>
+          <strong id="bdGst" class="num" dir="ltr">S$0.00</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdTotal">Final total</span>
+          <strong id="bdTotal" class="num accent-text" dir="ltr">S$0.00</strong>
+        </div>
+      </div>
+    </section>
+
+    <section id="gstPanel" class="card workspace-card" hidden>
+      <div class="field">
+        <span class="label" data-text="gstDirLabel">9% GST conversion</span>
+        <div class="seg-row seg-2" role="group">
+          <button type="button" class="seg-btn" data-gst-dir="excl_to_incl" data-text="gstDirExclToIncl">Add 9% GST (Excl → Incl)</button>
+          <button type="button" class="seg-btn" data-gst-dir="incl_to_excl" data-text="gstDirInclToExcl">Extract 9% GST (Incl → Excl)</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label id="gstAmountLabel" for="gstAmount" class="label" data-text="gstAmountExclLabel">GST-exclusive amount (SGD)</label>
+        <div class="stepper">
+          <button id="gstDown" type="button" aria-label="-10">−10</button>
+          <input id="gstAmount" type="number" inputmode="decimal" min="0" max="100000000" step="1" value="100">
+          <button id="gstUp" type="button" aria-label="+10">+10</button>
+        </div>
+        <div class="preset-row" role="group" aria-label="Quick GST amounts">
+          <button type="button" class="pill-sm" data-gst-preset="50">$50</button>
+          <button type="button" class="pill-sm" data-gst-preset="100">$100</button>
+          <button type="button" class="pill-sm" data-gst-preset="500">$500</button>
+          <button type="button" class="pill-sm" data-gst-preset="1000">$1000</button>
+        </div>
+      </div>
+
+      <div class="breakdown-grid breakdown-3">
+        <div class="bd-cell">
+          <span data-text="bdGstExcl">Excl. GST</span>
+          <strong id="bdGstExcl" class="num" dir="ltr">S$0.00</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdGstTax">9% GST</span>
+          <strong id="bdGstTax" class="num" dir="ltr">S$0.00</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdGstIncl">Incl. GST</span>
+          <strong id="bdGstIncl" class="num accent-text" dir="ltr">S$0.00</strong>
+        </div>
+      </div>
+    </section>
+
+    <section id="tiersPanel" class="card workspace-card" hidden>
+      <div class="field">
+        <span class="label" data-text="flatTypeLabel">HDB flat type (U-Save FY2026)</span>
+        <div class="seg-row seg-3" role="group">
+          <button type="button" class="seg-btn" data-flat="1-2" data-text="flat12">1–2 Rm</button>
+          <button type="button" class="seg-btn" data-flat="3" data-text="flat3">3-Rm</button>
+          <button type="button" class="seg-btn" data-flat="4" data-text="flat4">4-Rm</button>
+          <button type="button" class="seg-btn" data-flat="5" data-text="flat5">5-Rm</button>
+          <button type="button" class="seg-btn" data-flat="exec" data-text="flatExec">Exec / MG</button>
+          <button type="button" class="seg-btn" data-flat="private" data-text="flatPrivate">Private</button>
+        </div>
+      </div>
+
+      <div class="split-grid">
+        <div class="field">
+          <span class="label" data-text="incomeTierLabel">Assessable Income (AI, GSTV Cash)</span>
+          <div class="seg-row seg-2" role="group">
+            <button type="button" class="seg-btn" data-income="under39k" data-text="incomeUnder39">≤ S$39,000</button>
+            <button type="button" class="seg-btn" data-income="over39k" data-text="incomeOver39">&gt; S$39,000</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="label" data-text="avTierLabel">Home Annual Value (AV)</span>
+          <div class="seg-row seg-3" role="group">
+            <button type="button" class="seg-btn" data-av="le21k" data-text="avLe21">≤ S$21,000</button>
+            <button type="button" class="seg-btn" data-av="21to31k" data-text="av21to31">S$21k–31k</button>
+            <button type="button" class="seg-btn" data-av="gt31k" data-text="avGt31">&gt; S$31,000</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="tier-cards">
+        <div class="tier-card">
+          <div class="tier-card-head">
+            <strong data-text="tierUSaveTitle">GSTV – U-Save (FY2026)</strong>
+            <span id="tierUSaveAmt" class="tier-val num" dir="ltr">S$0</span>
+          </div>
+          <p id="tierUSaveDesc" class="muted"></p>
+        </div>
+        <div class="tier-card">
+          <div class="tier-card-head">
+            <strong data-text="tierCashTitle">GSTV – Cash (August Payout)</strong>
+            <span id="tierCashAmt" class="tier-val num" dir="ltr">S$0</span>
+          </div>
+          <p class="muted" data-text="tierCashDetail"></p>
+        </div>
+        <div class="tier-card">
+          <div class="tier-card-head">
+            <strong data-text="tierCdcTitle">CDC Vouchers 2026</strong>
+            <span id="tierCdcAmt" class="tier-val num" dir="ltr">S$800</span>
+          </div>
+          <p class="muted" data-text="tierCdcDetail"></p>
+        </div>
+      </div>
+
+      <div class="tier-table-wrap">
+        <div class="label" data-text="tierTableTitle">FY2026 Official U-Save Reference</div>
+        <table class="tier-table">
+          <thead>
+            <tr>
+              <th data-text="tierColFlat">HDB Flat</th>
+              <th data-text="tierColAnnual">FY2026 Total</th>
+              <th data-text="tierColQuarter">Avg / Quarter</th>
+            </tr>
+          </thead>
+          <tbody id="tierTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card footer-actions">
+      <div class="action-row">
+        <button id="copySummary" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-text="copySummary">Copy summary</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; SG Constants</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <button id="share" type="button" data-text="share">Share this calculator</button>
+
+    <section class="help-section">
+      <h3 data-text="formulaHeading">Why ++ Equals 19.9% &amp; Official SG Sources</h3>
+      <p data-text="formulaNote"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=sg-cdc-gst&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+// (A)-class Singapore-specific app: UI supports English (en) and Simplified Chinese (zh-CN).
+// Unsupported primary browser languages fall back to English per webapp-kit/languages.md.
+const messages = {
+  "en": {
+    "name": "English",
+    "appTitle": "SG GST 9% & ++ Bill Calc",
+    "regionBadge": "SG Only",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help & SG Constants",
+    "close": "Close",
+    "share": "Share this calculator",
+    "shareCopied": "Link copied to clipboard.",
+    "shareFailed": "Could not share or copy automatically.",
+    "moreApps": "More apps by TaiOne ↗",
+    "moreAppsAria": "More apps by TaiOne (opens in new tab)",
+    "tabBill": "++ Bill Split",
+    "tabGst": "9% GST",
+    "tabTiers": "U-Save · GSTV · CDC",
+    "heroBillSingle": "Total payable",
+    "heroBillPerPax": "Per person payable ({n} pax)",
+    "heroBillSub": "Bill total S${total} · Effective +{pct}%",
+    "heroBillSubOffset": "After S${offset} voucher · Total S${total}",
+    "heroGstIncl": "GST-inclusive price (9%)",
+    "heroGstExcl": "GST-exclusive base price",
+    "heroGstSub": "9% GST: S${gst} · Excl: S${excl} · Incl: S${incl}",
+    "heroTiersLabel": "Est. 2026 SG household support",
+    "heroTiersSub": "U-Save S${usave} + GSTV Cash S${cash} + CDC S${cdc}",
+    "pillPlusPlus": "++ (19.9%)",
+    "pillGstOnly": "+9% GST",
+    "pillNett": "Nett (0%)",
+    "pillGstRate": "9% GST",
+    "chargeModeLabel": "Dining charge tier",
+    "modePlusPlus": "++ (10% SC + 9% GST = 19.9%)",
+    "modeGstOnly": "+9% GST only (no SC)",
+    "modeNett": "Nett (inclusive)",
+    "billDirLabel": "Calculation direction",
+    "dirForward": "Menu price → Final total",
+    "dirReverse": "Receipt total → Menu base",
+    "billAmountLabel": "Menu subtotal (SGD)",
+    "billAmountReverseLabel": "Receipt final total (SGD)",
+    "paxLabel": "Split by pax",
+    "paxUnit": "pax",
+    "voucherLabel": "CDC / voucher offset (SGD)",
+    "bdBase": "Menu base",
+    "bdSc": "10% Service charge",
+    "bdGst": "9% GST (on Sub+SC)",
+    "bdTotal": "Final total",
+    "gstDirLabel": "9% GST conversion",
+    "gstDirExclToIncl": "Add 9% GST (Excl → Incl)",
+    "gstDirInclToExcl": "Extract 9% GST (Incl → Excl)",
+    "gstAmountExclLabel": "GST-exclusive amount (SGD)",
+    "gstAmountInclLabel": "GST-inclusive amount (SGD)",
+    "bdGstExcl": "Excl. GST",
+    "bdGstTax": "9% GST",
+    "bdGstIncl": "Incl. GST",
+    "flatTypeLabel": "HDB flat type (U-Save FY2026)",
+    "flat12": "1–2 Rm",
+    "flat3": "3-Rm",
+    "flat4": "4-Rm",
+    "flat5": "5-Rm",
+    "flatExec": "Exec / MG",
+    "flatPrivate": "Private",
+    "incomeTierLabel": "Assessable Income (AI, GSTV Cash)",
+    "incomeUnder39": "≤ S$39,000",
+    "incomeOver39": "> S$39,000",
+    "avTierLabel": "Home Annual Value (AV)",
+    "avLe21": "≤ S$21,000 (most HDB)",
+    "av21to31": "S$21,001 – S$31,000",
+    "avGt31": "> S$31,000",
+    "tierUSaveTitle": "GSTV – U-Save (FY2026)",
+    "tierUSaveDetail": "Avg S${q}/quarter · Credited Apr, Jul, Oct, Jan to SP Utilities (FY2025 AP max S${ap})",
+    "tierUSavePrivate": "Private properties are not eligible for HDB U-Save rebates.",
+    "tierCashTitle": "GSTV – Cash (August Payout)",
+    "tierCashDetail": "SG Citizen 21+, ≤ 1 property, AI ≤ S$39,000 & AV tier check",
+    "tierCdcTitle": "CDC Vouchers 2026",
+    "tierCdcDetail": "S$300 (Jan 2026) + S$500 (Jun 2026) · 50% Hawkers/Heartland + 50% Supermarkets",
+    "tierTableTitle": "FY2026 Official U-Save Reference (Annual / Avg Quarter)",
+    "tierColFlat": "HDB Flat",
+    "tierColAnnual": "FY2026 Total",
+    "tierColQuarter": "Avg / Quarter",
+    "copySummary": "Copy summary",
+    "reset": "Reset",
+    "copied": "Summary copied to clipboard.",
+    "copyFallback": "Copy failed. Please select and copy from screen.",
+    "resetDone": "Inputs reset.",
+    "undo": "Undo",
+    "disclaimerShort": "Local estimate only (Singapore 2025–2026 rates: 9% GST, 10% SC, FY2026 U-Save/GSTV/CDC). Not official tax, financial, or legal advice.",
+    "formulaHeading": "Why ++ Equals 19.9% & Official SG Sources",
+    "formulaNote": "Under IRAS rules, 9% GST applies on the menu price PLUS the 10% service charge: 1.10 × 1.09 = 1.199 (+19.9%). Constants reflect Singapore 2025–2026 official rates: IRAS 9% GST (since 1 Jan 2024), MOF FY2026 GSTV U-Save & Cash (AI cap S$39,000, AV tiers S$21k/S$31k), and CDC Vouchers 2026 (S$300 Jan + S$500 Jun).",
+    "regionHeading": "Applicable Region & Disclaimer",
+    "regionNotice": "Built exclusively for Singapore (SG) GST, dining ++ service charge, and GSTV / U-Save / CDC reference. Calculations run 100% locally in your browser with zero uploads. Always confirm exact eligibility on GovBenefits (govbenefits.gov.sg) or IRAS (iras.gov.sg).",
+    "summaryBill": "SG Bill Split ({mode})\nBase: S${base} · 10% SC: S${sc} · 9% GST: S${gst}\nTotal: S${total} · Per pax ({pax}): S${perPax}",
+    "summaryGst": "SG 9% GST ({dir})\nExcl. GST: S${excl} · 9% GST: S${gst} · Incl. GST: S${incl}",
+    "summaryTiers": "SG 2026 Support Reference ({flat})\nU-Save FY2026: S${usave} · GSTV Cash: S${cash} · CDC 2026: S${cdc}\nEst. combined: S${total}",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "feedback": "Report issue / suggestion / wish",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online."
+  },
+  "zh-CN": {
+    "name": "简体中文",
+    "appTitle": "新加坡 GST 9% 与账单服务费拆算",
+    "regionBadge": "新加坡专用",
+    "language": "语言",
+    "auto": "自动",
+    "help": "说明与新加坡官方常数",
+    "close": "关闭",
+    "share": "分享此计算器",
+    "shareCopied": "链接已复制到剪贴板。",
+    "shareFailed": "无法自动分享或复制。",
+    "moreApps": "TaiOne 的更多小工具 ↗",
+    "moreAppsAria": "TaiOne 的更多小工具（在新标签页打开）",
+    "tabBill": "++ 账单拆算",
+    "tabGst": "9% GST 换算",
+    "tabTiers": "U-Save · GSTV · CDC",
+    "heroBillSingle": "应付总额",
+    "heroBillPerPax": "每人应付（共 {n} 人）",
+    "heroBillSub": "账单总额 S${total} · 实际加收 +{pct}%",
+    "heroBillSubOffset": "扣除邻里券/优惠 S${offset} · 账单原额 S${total}",
+    "heroGstIncl": "含 9% GST 总价",
+    "heroGstExcl": "不含 GST 原价",
+    "heroGstSub": "9% GST: S${gst} · 未税: S${excl} · 含税: S${incl}",
+    "heroTiersLabel": "2026 新加坡家庭补助参考合计",
+    "heroTiersSub": "U-Save S${usave} + GSTV 现金 S${cash} + CDC S${cdc}",
+    "pillPlusPlus": "++ (19.9%)",
+    "pillGstOnly": "+9% GST",
+    "pillNett": "净价 (0%)",
+    "pillGstRate": "9% GST",
+    "chargeModeLabel": "餐饮计费模式",
+    "modePlusPlus": "++（10% 服务费 + 9% GST = 19.9%）",
+    "modeGstOnly": "仅 +9% GST（无服务费）",
+    "modeNett": "Nett 净价（已含税费）",
+    "billDirLabel": "换算方向",
+    "dirForward": "菜单标价 → 实付总额",
+    "dirReverse": "收据总额 → 反推菜单原价",
+    "billAmountLabel": "菜单小计金额（SGD）",
+    "billAmountReverseLabel": "收据实付总额（SGD）",
+    "paxLabel": "均摊人数",
+    "paxUnit": "人",
+    "voucherLabel": "CDC 邻里券 / 抵扣（SGD）",
+    "bdBase": "菜单原价",
+    "bdSc": "10% 服务费",
+    "bdGst": "9% GST（含服务费基数）",
+    "bdTotal": "账单总额",
+    "gstDirLabel": "9% GST 消费税换算",
+    "gstDirExclToIncl": "加计 9% GST（未税 → 含税）",
+    "gstDirInclToExcl": "倒算 9% GST（含税 → 未税）",
+    "gstAmountExclLabel": "未税金额（SGD）",
+    "gstAmountInclLabel": "含税金额（SGD）",
+    "bdGstExcl": "未税价格",
+    "bdGstTax": "9% GST 税额",
+    "bdGstIncl": "含税价格",
+    "flatTypeLabel": "组屋房型（U-Save FY2026）",
+    "flat12": "1–2 房式",
+    "flat3": "3 房式",
+    "flat4": "4 房式",
+    "flat5": "5 房式",
+    "flatExec": "公寓式 / 多代",
+    "flatPrivate": "私人住宅",
+    "incomeTierLabel": "应评税收入（AI，GSTV 现金）",
+    "incomeUnder39": "≤ S$39,000",
+    "incomeOver39": "> S$39,000",
+    "avTierLabel": "住宅年值（AV）",
+    "avLe21": "≤ S$21,000（多数组屋）",
+    "av21to31": "S$21,001 – S$31,000",
+    "avGt31": "> S$31,000",
+    "tierUSaveTitle": "GSTV – U-Save 水电费回扣（FY2026）",
+    "tierUSaveDetail": "每季平均 S${q} · 每年 4/7/10/1 月自动存入 SP 水电账户（FY2025 含 AP 最高 S${ap}）",
+    "tierUSavePrivate": "私人住宅不适用 HDB 组屋 U-Save 水电费回扣。",
+    "tierCashTitle": "GSTV – 现金补助（8 月发放）",
+    "tierCashDetail": "需年满 21 岁新加坡公民、名下不超过 1 套房产、AI ≤ S$39,000 且按住宅年值分档",
+    "tierCdcTitle": "CDC 邻里购物券 2026",
+    "tierCdcDetail": "S$300（2026 年 1 月）+ S$500（2026 年 6 月）· 50% 邻里小贩 + 50% 超市",
+    "tierTableTitle": "FY2026 官方 U-Save 补助标准（全年 / 季均）",
+    "tierColFlat": "组屋房型",
+    "tierColAnnual": "FY2026 全年",
+    "tierColQuarter": "季均折算",
+    "copySummary": "复制结果摘要",
+    "reset": "重置",
+    "copied": "结果摘要已复制到剪贴板。",
+    "copyFallback": "复制失败，请长按屏幕数字手动复制。",
+    "resetDone": "已恢复初始设置。",
+    "undo": "撤销",
+    "disclaimerShort": "仅供参考，仅限本机试算（新加坡 2025–2026 年费率：9% GST、10% 服务费、FY2026 U-Save/GSTV/CDC）。不构成正式税务、财务或法律意见。",
+    "formulaHeading": "为何 ++ 等于 19.9% 与官方常数来源",
+    "formulaNote": "依据新加坡税务局（IRAS）规定，9% GST 消费税以「菜单价 + 10% 服务费」为基数计税，因此 1.10 × 1.09 = 1.199（实际加收 +19.9%）。本工具采用 2025–2026 官方数据：IRAS 9% GST、财政部（MOF）FY2026 GSTV U-Save 与现金分档（收入上限 S$39,000、年值分界 S$21k/S$31k）及 2026 年 CDC 邻里购物券（1 月 S$300 + 6 月 S$500）。",
+    "regionHeading": "适用地区与免责声明",
+    "regionNotice": "本工具专用于新加坡（SG）9% GST、餐饮 ++ 账单与 GSTV / U-Save / CDC 补助分档参考。所有计算完全在本地浏览器完成，不上传任何数据。实际资格与发放金额请以 GovBenefits（govbenefits.gov.sg）与 IRAS（iras.gov.sg）官方公告为准。",
+    "summaryBill": "新加坡账单拆算（{mode}）\n原价: S${base} · 10% 服务费: S${sc} · 9% GST: S${gst}\n总额: S${total} · 每人（{pax} 位）: S${perPax}",
+    "summaryGst": "新加坡 9% GST 换算（{dir}）\n未税: S${excl} · 9% GST: S${gst} · 含税: S${incl}",
+    "summaryTiers": "新加坡 2026 补助参考（{flat}）\nU-Save FY2026: S${usave} · GSTV 现金: S${cash} · CDC 2026: S${cdc}\n参考合计: S${total}",
+    "pastTitle": "版本记录",
+    "pastCurrent": "当前版本",
+    "pastHint": "旧版本会在新标签页中打开，不会自动更新，且设置与当前版本分开保存；也可以直接下载其 HTML 文件。",
+    "openPast": "打开",
+    "savePast": "下载",
+    "pastAll": "显示全部版本",
+    "pastLoading": "正在加载…",
+    "pastEmpty": "目前没有可用的历史版本。",
+    "pastUnavailable": "请连接网络后重新打开版本记录重试。",
+    "installApple": "在 Safari 中点击「分享」→「添加到主屏幕」→「添加」。",
+    "installAndroid": "在 Chrome 中点击「⋮」菜单，选择「安装」或「添加到主屏幕」，按提示完成即可。",
+    "download": "下载离线版 HTML",
+    "browserUpdates": "在浏览器中打开此页面时会自动检查更新。",
+    "updates": "若要更新已安装的应用，请点击「检查更新并安装」。新版本将在下次打开时生效。",
+    "downloadHelp": "将当前版本保存为单文件离线 HTML。不会更新已安装的应用；如需新版请重新下载。",
+    "fixedVersion": "此离线 HTML 文件即使连网也不会自动更新，如需新版请重新下载。",
+    "author": "TaiOne 的读音近似台湾（Taiwan）。如果这些小工具能让你的生活轻松一点，希望也会让你对台湾多一份好感。",
+    "feedback": "问题反馈 · 建议 · 许愿",
+    "checkUpdate": "检查更新并安装",
+    "checking": "正在检查…",
+    "latest": "已是最新版本。",
+    "updated": "更新已保存，将在下次打开应用时生效。",
+    "updateFailed": "更新失败，请联网后再试。"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const parts = String(tag).toLowerCase().replaceAll('_', '-').split('-').filter(Boolean);
+  const [base, second] = parts;
+  if (base === 'en') return 'en';
+  if (base === 'zh') {
+    if (parts.includes('hant') || second === 'tw' || second === 'hk' || second === 'mo') return;
+    return 'zh-CN';
+  }
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Singapore 2025-2026 Official Statutory Constants:
+// - GST: 9% (effective 1 Jan 2024, unchanged 2025-2026; IRAS)
+// - Dining '++': 10% Service Charge + 9% GST on (Subtotal + Service Charge) = 1.10 * 1.09 = 1.199 (+19.9%)
+// - GSTV U-Save FY2026 (Apr 2026 - Jan 2027): $570 (1-2 Rm), $510 (3-Rm), $450 (4-Rm), $390 (5-Rm), $330 (Exec/Multi-Gen)
+// - GSTV Cash (Aug 2025/2026): AI <= $39,000; AV <= $21k -> $850, AV $21k-$31k -> $450, AV > $31k -> $0
+// - CDC Vouchers 2026: $300 (Jan 2026) + $500 (Jun 2026) = $800 total (50% Heartland/Hawkers + 50% Supermarkets)
+
+const GST_RATE = 0.09;
+const SERVICE_CHARGE_RATE = 0.10;
+const PLUS_PLUS_MULTIPLIER = 1.199;
+const MAX_AMOUNT = 100000000;
+
+const USAVE_FY2026 = Object.freeze({
+  '1-2': Object.freeze({ annual: 570, fy2025Max: 760 }),
+  '3': Object.freeze({ annual: 510, fy2025Max: 680 }),
+  '4': Object.freeze({ annual: 450, fy2025Max: 600 }),
+  '5': Object.freeze({ annual: 390, fy2025Max: 520 }),
+  'exec': Object.freeze({ annual: 330, fy2025Max: 440 }),
+  'private': Object.freeze({ annual: 0, fy2025Max: 0 })
+});
+
+const CDC_VOUCHERS_2026 = Object.freeze({
+  jan: 300,
+  jun: 500,
+  total: 800,
+  hawkerShare: 400,
+  supermarketShare: 400
+});
+
+const DEFAULT_STATE = Object.freeze({
+  schemaVersion: 1,
+  activeTab: 'bill',
+  chargeMode: 'plusplus',
+  billDirection: 'forward',
+  billAmount: 60,
+  pax: 2,
+  voucherOffset: 0,
+  gstDirection: 'excl_to_incl',
+  gstAmount: 100,
+  flatType: '4',
+  incomeTier: 'under39k',
+  avTier: 'le21k'
+});
+
+function roundCents(value) {
+  const n = Number(value);
+  if (!Number.isFinite(n) || n === 0) return 0;
+  return Math.round((n + Math.sign(n) * 1e-9) * 100) / 100;
+}
+
+function clampAmount(value, fallback = 0) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return fallback;
+  return roundCents(Math.min(MAX_AMOUNT, Math.max(0, n)));
+}
+
+function clampPax(value) {
+  const n = Math.round(Number(value));
+  if (!Number.isFinite(n)) return DEFAULT_STATE.pax;
+  return Math.min(50, Math.max(1, n));
+}
+
+function normalizeState(raw = {}) {
+  const obj = raw && typeof raw === 'object' ? raw : {};
+  const activeTab = ['bill', 'gst', 'tiers'].includes(obj.activeTab) ? obj.activeTab : DEFAULT_STATE.activeTab;
+  const chargeMode = ['plusplus', 'gst_only', 'nett'].includes(obj.chargeMode) ? obj.chargeMode : DEFAULT_STATE.chargeMode;
+  const billDirection = ['forward', 'reverse'].includes(obj.billDirection) ? obj.billDirection : DEFAULT_STATE.billDirection;
+  const gstDirection = ['excl_to_incl', 'incl_to_excl'].includes(obj.gstDirection) ? obj.gstDirection : DEFAULT_STATE.gstDirection;
+  const flatType = Object.hasOwn(USAVE_FY2026, obj.flatType) ? obj.flatType : DEFAULT_STATE.flatType;
+  const incomeTier = ['under39k', 'over39k'].includes(obj.incomeTier) ? obj.incomeTier : DEFAULT_STATE.incomeTier;
+  const avTier = ['le21k', '21to31k', 'gt31k'].includes(obj.avTier) ? obj.avTier : DEFAULT_STATE.avTier;
+
+  return {
+    schemaVersion: 1,
+    activeTab,
+    chargeMode,
+    billDirection,
+    billAmount: clampAmount(obj.billAmount, DEFAULT_STATE.billAmount),
+    pax: clampPax(obj.pax),
+    voucherOffset: clampAmount(obj.voucherOffset, DEFAULT_STATE.voucherOffset),
+    gstDirection,
+    gstAmount: clampAmount(obj.gstAmount, DEFAULT_STATE.gstAmount),
+    flatType,
+    incomeTier,
+    avTier
+  };
+}
+
+function computeDiningBill(input = {}) {
+  const chargeMode = ['plusplus', 'gst_only', 'nett'].includes(input.chargeMode) ? input.chargeMode : 'plusplus';
+  const direction = input.direction === 'reverse' ? 'reverse' : 'forward';
+  const amount = clampAmount(input.amount, 0);
+  const pax = clampPax(input.pax);
+  const rawOffset = clampAmount(input.voucherOffset, 0);
+
+  let base = 0;
+  let serviceCharge = 0;
+  let subtotalWithSc = 0;
+  let gst = 0;
+  let total = 0;
+
+  if (chargeMode === 'plusplus') {
+    if (direction === 'forward') {
+      base = amount;
+      serviceCharge = roundCents(base * SERVICE_CHARGE_RATE);
+      subtotalWithSc = roundCents(base + serviceCharge);
+      gst = roundCents(subtotalWithSc * GST_RATE);
+      total = roundCents(subtotalWithSc + gst);
+    } else {
+      total = amount;
+      base = roundCents(total / PLUS_PLUS_MULTIPLIER);
+      serviceCharge = roundCents(base * SERVICE_CHARGE_RATE);
+      subtotalWithSc = roundCents(base + serviceCharge);
+      gst = roundCents(total - subtotalWithSc);
+    }
+  } else if (chargeMode === 'gst_only') {
+    if (direction === 'forward') {
+      base = amount;
+      serviceCharge = 0;
+      subtotalWithSc = base;
+      gst = roundCents(base * GST_RATE);
+      total = roundCents(base + gst);
+    } else {
+      total = amount;
+      base = roundCents(total / (1 + GST_RATE));
+      serviceCharge = 0;
+      subtotalWithSc = base;
+      gst = roundCents(total - base);
+    }
+  } else {
+    base = amount;
+    serviceCharge = 0;
+    subtotalWithSc = base;
+    gst = 0;
+    total = base;
+  }
+
+  const appliedOffset = roundCents(Math.min(total, rawOffset));
+  const payable = roundCents(total - appliedOffset);
+  const perPax = roundCents(payable / pax);
+  const nominalPct = chargeMode === 'plusplus' ? 19.9 : chargeMode === 'gst_only' ? 9.0 : 0;
+  const effectivePct = base > 0 ? roundCents(((total - base) / base) * 100) : nominalPct;
+
+  return {
+    chargeMode,
+    direction,
+    base,
+    serviceCharge,
+    subtotalWithSc,
+    gst,
+    total,
+    appliedOffset,
+    payable,
+    pax,
+    perPax,
+    nominalPct,
+    effectivePct
+  };
+}
+
+function computeGstConversion(input = {}) {
+  const direction = input.direction === 'incl_to_excl' ? 'incl_to_excl' : 'excl_to_incl';
+  const amount = clampAmount(input.amount, 0);
+  const rate = GST_RATE;
+
+  let exclusive = 0;
+  let gst = 0;
+  let inclusive = 0;
+
+  if (direction === 'excl_to_incl') {
+    exclusive = amount;
+    gst = roundCents(exclusive * rate);
+    inclusive = roundCents(exclusive + gst);
+  } else {
+    inclusive = amount;
+    exclusive = roundCents(inclusive / (1 + rate));
+    gst = roundCents(inclusive - exclusive);
+  }
+
+  return {
+    direction,
+    rate,
+    ratePct: 9,
+    exclusive,
+    gst,
+    inclusive
+  };
+}
+
+function computeSupportTiers(input = {}) {
+  const flatType = Object.hasOwn(USAVE_FY2026, input.flatType) ? input.flatType : '4';
+  const incomeTier = input.incomeTier === 'over39k' ? 'over39k' : 'under39k';
+  const avTier = ['le21k', '21to31k', 'gt31k'].includes(input.avTier) ? input.avTier : 'le21k';
+
+  const uSaveInfo = USAVE_FY2026[flatType];
+  const uSaveAnnual = uSaveInfo.annual;
+  const uSaveQuarterlyAvg = roundCents(uSaveAnnual / 4);
+
+  let gstvCash = 0;
+  if (incomeTier === 'under39k') {
+    if (avTier === 'le21k') gstvCash = 850;
+    else if (avTier === '21to31k') gstvCash = 450;
+  }
+
+  const cdcTotal = CDC_VOUCHERS_2026.total;
+  const totalHouseholdEstimate = uSaveAnnual + gstvCash + cdcTotal;
+
+  return {
+    flatType,
+    incomeTier,
+    avTier,
+    uSaveAnnual,
+    uSaveQuarterlyAvg,
+    uSaveFy2025Max: uSaveInfo.fy2025Max,
+    gstvCash,
+    cdcJan: CDC_VOUCHERS_2026.jan,
+    cdcJun: CDC_VOUCHERS_2026.jun,
+    cdcTotal,
+    totalHouseholdEstimate
+  };
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    GST_RATE,
+    SERVICE_CHARGE_RATE,
+    PLUS_PLUS_MULTIPLIER,
+    USAVE_FY2026,
+    CDC_VOUCHERS_2026,
+    DEFAULT_STATE,
+    roundCents,
+    normalizeState,
+    computeDiningBill,
+    computeGstConversion,
+    computeSupportTiers
+  };
+}
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const storageKey = 'sg-cdc-gst.language';
+const stateKey = 'sg-cdc-gst.state.v1';
+const language = el('language');
+const dialog = document.querySelector('dialog');
+const toast = el('toast');
+const toastText = el('toastText');
+const undoBtn = el('undoBtn');
+
+let state = loadState();
+let lastUndoSnapshot = null;
+let toastTimer = 0;
+
+function showToast(message, options = {}) {
+  if (!toast || !toastText) return;
+  const durationMs = options.durationMs ?? 1800;
+  clearTimeout(toastTimer);
+  toastText.textContent = String(message ?? '');
+  if (options.canUndo && undoBtn) {
+    undoBtn.hidden = false;
+    toast.classList.add('has-action');
+  } else if (undoBtn) {
+    undoBtn.hidden = true;
+    toast.classList.remove('has-action');
+  }
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('show', 'has-action');
+    if (undoBtn) undoBtn.hidden = true;
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+  }, durationMs);
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem('archive:sg-cdc-gst:v001:' + stateKey);
+    if (!raw) return normalizeState(DEFAULT_STATE);
+    const parsed = JSON.parse(raw);
+    return normalizeState(parsed);
+  } catch {
+    return normalizeState(DEFAULT_STATE);
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem('archive:sg-cdc-gst:v001:' + stateKey, JSON.stringify({ ...state, schemaVersion: 1 }));
+  } catch {
+    // Ignore storage quota or private mode restrictions cleanly.
+  }
+}
+
+function formatSgd(amount, decimals = 2) {
+  const n = Number(amount) || 0;
+  return 'S$' + n.toLocaleString('en-US', {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals
+  });
+}
+
+function formatPlainSgd(amount, decimals = 2) {
+  const n = Number(amount) || 0;
+  return n.toLocaleString('en-US', {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals
+  });
+}
+
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem('archive:sg-cdc-gst:v001:' + storageKey)); } catch {}
+el('version').textContent = RELEASE;
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+function currentLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function translate() {
+  const code = currentLang();
+  const t = messages[code];
+  document.documentElement.lang = code;
+  document.documentElement.dir = 'ltr';
+  document.title = t.appTitle;
+  el('appTitle').textContent = t.appTitle;
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  for (const id of ['language', 'help', 'close']) {
+    const node = el(id);
+    if (node) node.setAttribute('aria-label', t[id]);
+  }
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (Object.hasOwn(t, key)) node.textContent = t[key];
+  }
+  const moreApps = el('moreApps');
+  if (moreApps) moreApps.setAttribute('aria-label', t.moreAppsAria);
+  const fb = el('feedback');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : '';
+    const params = new URLSearchParams({ app: 'sg-cdc-gst', v: ver, lang: code });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+  render();
+}
+
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem('archive:sg-cdc-gst:v001:' + storageKey, choice);
+    else localStorage.removeItem('archive:sg-cdc-gst:v001:' + storageKey);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+};
+
+window.addEventListener('languagechange', () => { if (!choice) translate(); });
+el('help').onclick = () => dialog.showModal();
+
+const shareBtn = el('share');
+if (shareBtn) {
+  shareBtn.onclick = async () => {
+    const code = currentLang();
+    const t = messages[code];
+    const url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
+    const title = document.title;
+    const summary = url ? `${title} — ${url}` : title;
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share(url ? { title, text: title, url } : { title, text: title });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        await navigator.clipboard.writeText(summary);
+        showToast(t.shareCopied);
+        return;
+      } catch {}
+    }
+    try {
+      const area = document.createElement('textarea');
+      area.value = summary;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.append(area);
+      area.select();
+      const ok = document.execCommand('copy');
+      area.remove();
+      showToast(ok ? t.shareCopied : t.shareFailed);
+    } catch {
+      showToast(t.shareFailed);
+    }
+  };
+}
+
+function renderTierTable(t) {
+  const tbody = el('tierTableBody');
+  if (!tbody) return;
+  const rows = [
+    { key: '1-2', label: t.flat12 },
+    { key: '3', label: t.flat3 },
+    { key: '4', label: t.flat4 },
+    { key: '5', label: t.flat5 },
+    { key: 'exec', label: t.flatExec }
+  ];
+  tbody.replaceChildren();
+  for (const r of rows) {
+    const info = USAVE_FY2026[r.key];
+    const tr = document.createElement('tr');
+    if (r.key === state.flatType) tr.className = 'active-row';
+    const td1 = document.createElement('td');
+    td1.textContent = r.label;
+    const td2 = document.createElement('td');
+    td2.textContent = formatSgd(info.annual, 0);
+    const td3 = document.createElement('td');
+    td3.textContent = formatSgd(info.annual / 4, 2);
+    tr.append(td1, td2, td3);
+    tbody.append(tr);
+  }
+}
+
+function render() {
+  const code = currentLang();
+  const t = messages[code];
+
+  el('tabBill').setAttribute('aria-selected', String(state.activeTab === 'bill'));
+  el('tabGst').setAttribute('aria-selected', String(state.activeTab === 'gst'));
+  el('tabTiers').setAttribute('aria-selected', String(state.activeTab === 'tiers'));
+
+  el('billPanel').hidden = state.activeTab !== 'bill';
+  el('gstPanel').hidden = state.activeTab !== 'gst';
+  el('tiersPanel').hidden = state.activeTab !== 'tiers';
+
+  if (state.activeTab === 'bill') {
+    const res = computeDiningBill({
+      amount: state.billAmount,
+      chargeMode: state.chargeMode,
+      direction: state.billDirection,
+      pax: state.pax,
+      voucherOffset: state.voucherOffset
+    });
+
+    const pillText = res.chargeMode === 'plusplus'
+      ? t.pillPlusPlus
+      : res.chargeMode === 'gst_only'
+        ? t.pillGstOnly
+        : t.pillNett;
+    el('statusPill').textContent = pillText;
+    el('heroLabel').textContent = res.pax > 1
+      ? t.heroBillPerPax.replace('{n}', String(res.pax))
+      : t.heroBillSingle;
+    el('heroValue').textContent = formatSgd(res.perPax);
+    el('heroSub').textContent = res.appliedOffset > 0
+      ? t.heroBillSubOffset
+          .replace('{offset}', formatPlainSgd(res.appliedOffset))
+          .replace('{total}', formatPlainSgd(res.total))
+      : t.heroBillSub
+          .replace('{total}', formatPlainSgd(res.total))
+          .replace('{pct}', res.nominalPct.toFixed(1));
+
+    el('billAmountLabel').textContent = state.billDirection === 'reverse'
+      ? t.billAmountReverseLabel
+      : t.billAmountLabel;
+
+    el('bdBase').textContent = formatSgd(res.base);
+    el('bdSc').textContent = formatSgd(res.serviceCharge);
+    el('bdGst').textContent = formatSgd(res.gst);
+    el('bdTotal').textContent = formatSgd(res.payable);
+
+    for (const btn of document.querySelectorAll('[data-charge]')) {
+      btn.setAttribute('aria-pressed', String(btn.dataset.charge === state.chargeMode));
+    }
+    for (const btn of document.querySelectorAll('[data-bill-dir]')) {
+      btn.setAttribute('aria-pressed', String(btn.dataset.billDir === state.billDirection));
+    }
+    for (const btn of document.querySelectorAll('[data-bill-preset]')) {
+      btn.setAttribute('aria-pressed', String(Number(btn.dataset.billPreset) === state.billAmount));
+    }
+    for (const btn of document.querySelectorAll('[data-pax-preset]')) {
+      btn.setAttribute('aria-pressed', String(Number(btn.dataset.paxPreset) === state.pax));
+    }
+    for (const btn of document.querySelectorAll('[data-voucher-preset]')) {
+      btn.setAttribute('aria-pressed', String(Number(btn.dataset.voucherPreset) === state.voucherOffset));
+    }
+
+    if (document.activeElement !== el('billAmount')) el('billAmount').value = String(state.billAmount);
+    if (document.activeElement !== el('paxInput')) el('paxInput').value = String(state.pax);
+    if (document.activeElement !== el('voucherInput')) el('voucherInput').value = String(state.voucherOffset);
+  } else if (state.activeTab === 'gst') {
+    const res = computeGstConversion({
+      amount: state.gstAmount,
+      direction: state.gstDirection
+    });
+
+    el('statusPill').textContent = t.pillGstRate;
+    el('heroLabel').textContent = res.direction === 'excl_to_incl' ? t.heroGstIncl : t.heroGstExcl;
+    el('heroValue').textContent = formatSgd(res.direction === 'excl_to_incl' ? res.inclusive : res.exclusive);
+    el('heroSub').textContent = t.heroGstSub
+      .replace('{gst}', formatPlainSgd(res.gst))
+      .replace('{excl}', formatPlainSgd(res.exclusive))
+      .replace('{incl}', formatPlainSgd(res.inclusive));
+
+    el('gstAmountLabel').textContent = state.gstDirection === 'incl_to_excl'
+      ? t.gstAmountInclLabel
+      : t.gstAmountExclLabel;
+
+    el('bdGstExcl').textContent = formatSgd(res.exclusive);
+    el('bdGstTax').textContent = formatSgd(res.gst);
+    el('bdGstIncl').textContent = formatSgd(res.inclusive);
+
+    for (const btn of document.querySelectorAll('[data-gst-dir]')) {
+      btn.setAttribute('aria-pressed', String(btn.dataset.gstDir === state.gstDirection));
+    }
+    for (const btn of document.querySelectorAll('[data-gst-preset]')) {
+      btn.setAttribute('aria-pressed', String(Number(btn.dataset.gstPreset) === state.gstAmount));
+    }
+    if (document.activeElement !== el('gstAmount')) el('gstAmount').value = String(state.gstAmount);
+  } else {
+    const res = computeSupportTiers({
+      flatType: state.flatType,
+      incomeTier: state.incomeTier,
+      avTier: state.avTier
+    });
+    const flatLabelMap = {
+      '1-2': t.flat12,
+      '3': t.flat3,
+      '4': t.flat4,
+      '5': t.flat5,
+      'exec': t.flatExec,
+      'private': t.flatPrivate
+    };
+
+    el('statusPill').textContent = flatLabelMap[state.flatType] || t.flat4;
+    el('heroLabel').textContent = t.heroTiersLabel;
+    el('heroValue').textContent = formatSgd(res.totalHouseholdEstimate, 0);
+    el('heroSub').textContent = t.heroTiersSub
+      .replace('{usave}', formatPlainSgd(res.uSaveAnnual, 0))
+      .replace('{cash}', formatPlainSgd(res.gstvCash, 0))
+      .replace('{cdc}', formatPlainSgd(res.cdcTotal, 0));
+
+    el('tierUSaveAmt').textContent = formatSgd(res.uSaveAnnual, 0);
+    el('tierUSaveDesc').textContent = res.uSaveAnnual > 0
+      ? t.tierUSaveDetail
+          .replace('{q}', formatPlainSgd(res.uSaveQuarterlyAvg, 2))
+          .replace('{ap}', formatPlainSgd(res.uSaveFy2025Max, 0))
+      : t.tierUSavePrivate;
+    el('tierCashAmt').textContent = formatSgd(res.gstvCash, 0);
+    el('tierCdcAmt').textContent = formatSgd(res.cdcTotal, 0);
+
+    for (const btn of document.querySelectorAll('[data-flat]')) {
+      btn.setAttribute('aria-pressed', String(btn.dataset.flat === state.flatType));
+    }
+    for (const btn of document.querySelectorAll('[data-income]')) {
+      btn.setAttribute('aria-pressed', String(btn.dataset.income === state.incomeTier));
+    }
+    for (const btn of document.querySelectorAll('[data-av]')) {
+      btn.setAttribute('aria-pressed', String(btn.dataset.av === state.avTier));
+    }
+
+    renderTierTable(t);
+  }
+}
+
+// Mode tab switching
+for (const btn of document.querySelectorAll('[data-tab]')) {
+  btn.onclick = () => {
+    state = normalizeState({ ...state, activeTab: btn.dataset.tab });
+    saveState();
+    render();
+  };
+}
+
+// Bill split controls
+for (const btn of document.querySelectorAll('[data-charge]')) {
+  btn.onclick = () => {
+    state = normalizeState({ ...state, chargeMode: btn.dataset.charge });
+    saveState();
+    render();
+  };
+}
+for (const btn of document.querySelectorAll('[data-bill-dir]')) {
+  btn.onclick = () => {
+    state = normalizeState({ ...state, billDirection: btn.dataset.billDir });
+    saveState();
+    render();
+  };
+}
+for (const btn of document.querySelectorAll('[data-bill-preset]')) {
+  btn.onclick = () => {
+    state = normalizeState({ ...state, billAmount: Number(btn.dataset.billPreset) });
+    saveState();
+    render();
+  };
+}
+for (const btn of document.querySelectorAll('[data-pax-preset]')) {
+  btn.onclick = () => {
+    state = normalizeState({ ...state, pax: Number(btn.dataset.paxPreset) });
+    saveState();
+    render();
+  };
+}
+for (const btn of document.querySelectorAll('[data-voucher-preset]')) {
+  btn.onclick = () => {
+    state = normalizeState({ ...state, voucherOffset: Number(btn.dataset.voucherPreset) });
+    saveState();
+    render();
+  };
+}
+
+el('billDown').onclick = () => {
+  state = normalizeState({ ...state, billAmount: Math.max(0, state.billAmount - 10) });
+  saveState();
+  render();
+};
+el('billUp').onclick = () => {
+  state = normalizeState({ ...state, billAmount: state.billAmount + 10 });
+  saveState();
+  render();
+};
+el('billAmount').oninput = () => {
+  const v = Number(el('billAmount').value);
+  if (Number.isFinite(v) && v >= 0) {
+    state = normalizeState({ ...state, billAmount: v });
+    saveState();
+    render();
+  }
+};
+el('billAmount').onblur = () => { el('billAmount').value = String(state.billAmount); };
+
+el('paxDown').onclick = () => {
+  state = normalizeState({ ...state, pax: Math.max(1, state.pax - 1) });
+  saveState();
+  render();
+};
+el('paxUp').onclick = () => {
+  state = normalizeState({ ...state, pax: Math.min(50, state.pax + 1) });
+  saveState();
+  render();
+};
+el('paxInput').oninput = () => {
+  const v = Number(el('paxInput').value);
+  if (Number.isFinite(v) && v >= 1) {
+    state = normalizeState({ ...state, pax: v });
+    saveState();
+    render();
+  }
+};
+el('paxInput').onblur = () => { el('paxInput').value = String(state.pax); };
+
+el('voucherDown').onclick = () => {
+  state = normalizeState({ ...state, voucherOffset: Math.max(0, state.voucherOffset - 5) });
+  saveState();
+  render();
+};
+el('voucherUp').onclick = () => {
+  state = normalizeState({ ...state, voucherOffset: state.voucherOffset + 5 });
+  saveState();
+  render();
+};
+el('voucherInput').oninput = () => {
+  const v = Number(el('voucherInput').value);
+  if (Number.isFinite(v) && v >= 0) {
+    state = normalizeState({ ...state, voucherOffset: v });
+    saveState();
+    render();
+  }
+};
+el('voucherInput').onblur = () => { el('voucherInput').value = String(state.voucherOffset); };
+
+// 9% GST controls
+for (const btn of document.querySelectorAll('[data-gst-dir]')) {
+  btn.onclick = () => {
+    state = normalizeState({ ...state, gstDirection: btn.dataset.gstDir });
+    saveState();
+    render();
+  };
+}
+for (const btn of document.querySelectorAll('[data-gst-preset]')) {
+  btn.onclick = () => {
+    state = normalizeState({ ...state, gstAmount: Number(btn.dataset.gstPreset) });
+    saveState();
+    render();
+  };
+}
+el('gstDown').onclick = () => {
+  state = normalizeState({ ...state, gstAmount: Math.max(0, state.gstAmount - 10) });
+  saveState();
+  render();
+};
+el('gstUp').onclick = () => {
+  state = normalizeState({ ...state, gstAmount: state.gstAmount + 10 });
+  saveState();
+  render();
+};
+el('gstAmount').oninput = () => {
+  const v = Number(el('gstAmount').value);
+  if (Number.isFinite(v) && v >= 0) {
+    state = normalizeState({ ...state, gstAmount: v });
+    saveState();
+    render();
+  }
+};
+el('gstAmount').onblur = () => { el('gstAmount').value = String(state.gstAmount); };
+
+// U-Save & GSTV controls
+for (const btn of document.querySelectorAll('[data-flat]')) {
+  btn.onclick = () => {
+    state = normalizeState({ ...state, flatType: btn.dataset.flat });
+    saveState();
+    render();
+  };
+}
+for (const btn of document.querySelectorAll('[data-income]')) {
+  btn.onclick = () => {
+    state = normalizeState({ ...state, incomeTier: btn.dataset.income });
+    saveState();
+    render();
+  };
+}
+for (const btn of document.querySelectorAll('[data-av]')) {
+  btn.onclick = () => {
+    state = normalizeState({ ...state, avTier: btn.dataset.av });
+    saveState();
+    render();
+  };
+}
+
+// Copy summary & Reset
+el('copySummary').onclick = async () => {
+  const code = currentLang();
+  const t = messages[code];
+  let text = '';
+  if (state.activeTab === 'bill') {
+    const res = computeDiningBill({
+      amount: state.billAmount,
+      chargeMode: state.chargeMode,
+      direction: state.billDirection,
+      pax: state.pax,
+      voucherOffset: state.voucherOffset
+    });
+    const modeLabel = res.chargeMode === 'plusplus' ? t.pillPlusPlus : res.chargeMode === 'gst_only' ? t.pillGstOnly : t.pillNett;
+    text = t.summaryBill
+      .replace('{mode}', modeLabel)
+      .replace('{base}', formatPlainSgd(res.base))
+      .replace('{sc}', formatPlainSgd(res.serviceCharge))
+      .replace('{gst}', formatPlainSgd(res.gst))
+      .replace('{total}', formatPlainSgd(res.payable))
+      .replace('{pax}', String(res.pax))
+      .replace('{perPax}', formatPlainSgd(res.perPax));
+  } else if (state.activeTab === 'gst') {
+    const res = computeGstConversion({
+      amount: state.gstAmount,
+      direction: state.gstDirection
+    });
+    const dirLabel = res.direction === 'excl_to_incl' ? t.gstDirExclToIncl : t.gstDirInclToExcl;
+    text = t.summaryGst
+      .replace('{dir}', dirLabel)
+      .replace('{excl}', formatPlainSgd(res.exclusive))
+      .replace('{gst}', formatPlainSgd(res.gst))
+      .replace('{incl}', formatPlainSgd(res.inclusive));
+  } else {
+    const res = computeSupportTiers({
+      flatType: state.flatType,
+      incomeTier: state.incomeTier,
+      avTier: state.avTier
+    });
+    const flatLabelMap = {
+      '1-2': t.flat12, '3': t.flat3, '4': t.flat4,
+      '5': t.flat5, 'exec': t.flatExec, 'private': t.flatPrivate
+    };
+    text = t.summaryTiers
+      .replace('{flat}', flatLabelMap[state.flatType] || t.flat4)
+      .replace('{usave}', formatPlainSgd(res.uSaveAnnual, 0))
+      .replace('{cash}', formatPlainSgd(res.gstvCash, 0))
+      .replace('{cdc}', formatPlainSgd(res.cdcTotal, 0))
+      .replace('{total}', formatPlainSgd(res.totalHouseholdEstimate, 0));
+  }
+
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      await navigator.clipboard.writeText(text);
+      showToast(t.copied);
+    } else {
+      showToast(t.copyFallback);
+    }
+  } catch {
+    showToast(t.copyFallback);
+  }
+};
+
+el('resetBtn').onclick = () => {
+  lastUndoSnapshot = { ...state };
+  state = normalizeState(DEFAULT_STATE);
+  saveState();
+  render();
+  showToast(messages[currentLang()].resetDone, { durationMs: 4200, canUndo: true });
+};
+
+undoBtn.onclick = () => {
+  if (!lastUndoSnapshot) return;
+  state = normalizeState(lastUndoSnapshot);
+  lastUndoSnapshot = null;
+  saveState();
+  render();
+  clearTimeout(toastTimer);
+  toast.classList.remove('show', 'has-action');
+  undoBtn.hidden = true;
+  if (typeof toast.hidePopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+  }
+};
+
+document.addEventListener('keydown', event => {
+  if (event.key === '?' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (!dialog.open) {
+      event.preventDefault();
+      dialog.showModal();
+    }
+  }
+});
+
+window.addEventListener('error', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+window.addEventListener('unhandledrejection', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+
+translate();
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'sg-cdc-gst-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = messages[document.documentElement.lang].download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown',event=>{
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey===event.metaKey || event.key.toLowerCase()!=='s') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>
