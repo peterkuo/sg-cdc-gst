@@ -396,3 +396,92 @@ test('interactive controls with ids in index.html are wired in scripts', () => {
     assert.ok(wired, `Orphan <${tag} id="${id}"> in index.html is never referenced by any script`);
   }
 });
+
+test('SG-CDC-GST-P2-001 exact integer-cent split preserves sum across 1..50 pax', () => {
+  const rev3 = calc.computeDiningBill({ amount: 119.9, chargeMode: 'plusplus', direction: 'reverse', pax: 3 });
+  assert.deepEqual(rev3.split, [39.97, 39.97, 39.96]);
+  assert.equal(Math.round(rev3.split.reduce((s, v) => s + v, 0) * 100), 11990);
+
+  const disc3 = calc.computeDiningBill({ amount: 100, chargeMode: 'plusplus', direction: 'forward', pax: 3, voucherOffset: 10 });
+  assert.equal(disc3.payable, 109.9);
+  assert.deepEqual(disc3.split, [36.64, 36.63, 36.63]);
+  assert.equal(Math.round(disc3.split.reduce((s, v) => s + v, 0) * 100), 10990);
+
+  const fwd4 = calc.computeDiningBill({ amount: 100, chargeMode: 'plusplus', direction: 'forward', pax: 4 });
+  assert.deepEqual(fwd4.split, [29.98, 29.98, 29.97, 29.97]);
+  assert.equal(Math.round(fwd4.split.reduce((s, v) => s + v, 0) * 100), 11990);
+
+  for (let pax = 1; pax <= 50; pax++) {
+    const r = calc.computeDiningBill({ amount: 88.88, chargeMode: 'plusplus', direction: 'forward', pax, voucherOffset: 5 });
+    assert.equal(r.split.length, pax);
+    assert.equal(r.split.reduce((s, v) => s + Math.round(v * 100), 0), Math.round(r.payable * 100));
+  }
+});
+
+test('LAW_META, reviewDue banner check, and cross-year ruleSet guard (R130/R196)', () => {
+  assert.equal(calc.LAW_META.region, 'SG');
+  assert.equal(calc.LAW_META.taxYear, 2026);
+  assert.equal(calc.LAW_META.effectiveFrom, '2026-01-01');
+  assert.equal(calc.LAW_META.reviewDue, '2027-01-15');
+  assert.ok(calc.LAW_META.authority && calc.LAW_META.officialUrl.startsWith('https://'));
+  assert.equal(calc.checkReviewDue(new Date('2027-01-01T04:00:00Z')).due, false);
+  assert.equal(calc.checkReviewDue(new Date('2027-01-15T04:00:00Z')).due, false);
+  assert.equal(calc.checkReviewDue(new Date('2027-01-16T04:00:00Z')).due, true);
+
+  const outOfWindow = calc.evaluateKit({ flatType: '4' }, { evaluationDate: '2027-01-01' });
+  assert.equal(outOfWindow.actionsAllowed, false);
+  assert.equal(outOfWindow.status, 'notApplicable');
+});
+
+test('LAW-SPEC 5 spot checks and eligibility boundaries via calculator-kit', () => {
+  const c1 = calc.computeSupportTiers({ isSingaporeCitizen: true, age: 30, assessableIncomeSgd: 30000, homeAnnualValueSgd: 15000, propertiesOwned: 1, flatType: '4' });
+  assert.equal(c1.gstvCash, 850);
+  const c2 = calc.computeSupportTiers({ isSingaporeCitizen: true, age: 30, assessableIncomeSgd: 39000, homeAnnualValueSgd: 25000, propertiesOwned: 1 });
+  assert.equal(c2.gstvCash, 450);
+  const c3 = calc.computeSupportTiers({ isSingaporeCitizen: true, age: 30, assessableIncomeSgd: 40000, homeAnnualValueSgd: 15000, propertiesOwned: 1 });
+  assert.equal(c3.gstvCash, 0);
+  const c4 = calc.computeSupportTiers({ isSingaporeCitizen: true, age: 30, assessableIncomeSgd: 25000, homeAnnualValueSgd: 35000, propertiesOwned: 1 });
+  assert.equal(c4.gstvCash, 0);
+  const c5 = calc.computeSupportTiers({ isSingaporeCitizen: true, age: 20, assessableIncomeSgd: 50000, homeAnnualValueSgd: 40000, propertiesOwned: 2 });
+  assert.equal(c5.gstvCash, 0);
+  assert.equal(c5.cdcTotal, 800);
+  const nonCitizen = calc.computeSupportTiers({ isSingaporeCitizen: false, age: 35, assessableIncomeSgd: 10000, homeAnnualValueSgd: 10000, propertiesOwned: 0 });
+  assert.equal(nonCitizen.gstvCash, 0);
+  assert.equal(nonCitizen.cdcTotal, 0);
+});
+
+test('calc-kit.js and calc-descriptor.js are bundled in index.html, sw.js, and offline.html', () => {
+  const page = read('index.html');
+  const sw = read('sw.js');
+  const offline = read('offline.html');
+  for (const asset of ['./calc-kit.js', './calc-descriptor.js']) {
+    assert.ok(page.includes(`src="${asset}"`), `index.html missing ${asset}`);
+    assert.ok(sw.includes(`'${asset}'`), `sw.js missing ${asset}`);
+  }
+  assert.ok(offline.includes('CalculatorKit') && offline.includes('CalculatorDescriptor'));
+});
+
+test('state.v1 schema normalization is lossless and resilient on corrupt input', () => {
+  const v1Sample = {
+    schemaVersion: 1,
+    activeTab: 'gst',
+    chargeMode: 'gst_only',
+    billDirection: 'reverse',
+    billAmount: 119.9,
+    pax: 3,
+    voucherOffset: 10,
+    gstDirection: 'incl_to_excl',
+    gstAmount: 37.55,
+    flatType: '3',
+    incomeTier: 'under39k',
+    avTier: '21to31k'
+  };
+  const roundTripped = calc.normalizeState(JSON.parse(JSON.stringify(v1Sample)));
+  assert.deepEqual(roundTripped, v1Sample);
+  assert.deepEqual(calc.normalizeState(null), calc.DEFAULT_STATE);
+  assert.deepEqual(calc.normalizeState({ billAmount: -5, pax: 999, flatType: 'invalid' }), {
+    ...calc.DEFAULT_STATE,
+    billAmount: 0,
+    pax: 50
+  });
+});

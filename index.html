@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html data-region="SG" lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -17,6 +17,8 @@
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc-kit.js"></script>
+  <script defer src="./calc-descriptor.js"></script>
   <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
@@ -39,7 +41,6 @@
         </span>
       </div>
       <div class="top-actions">
-        <select id="language" aria-label="Language"></select>
         <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
       </div>
     </header>
@@ -49,6 +50,8 @@
       <button id="tabGst" type="button" role="tab" class="tab-btn" data-tab="gst" aria-selected="false" data-text="tabGst">9% GST</button>
       <button id="tabTiers" type="button" role="tab" class="tab-btn" data-tab="tiers" aria-selected="false" data-text="tabTiers">U-Save · GSTV · CDC</button>
     </nav>
+
+    <div id="lawReviewBanner" class="law-banner" role="note" hidden></div>
 
     <section class="card hero-card" aria-live="polite">
       <div class="hero-head">
@@ -276,6 +279,7 @@
       <h2 id="guide" data-text="help">Help &amp; SG Constants</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
+    <select id="language" aria-label="Language"></select>
 
     <button id="share" type="button" data-text="share">Share this calculator</button>
 

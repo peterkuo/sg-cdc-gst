@@ -1,0 +1,625 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "sg-cdc-gst",
+  "cases": [
+    {
+      "id": "SG-LAW-CASE1-GSTV-850",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "sg-2026",
+      "evaluationDate": "2026-08-01",
+      "sourceRefs": [
+        "https://www.govbenefits.gov.sg/about-us/gst-voucher/"
+      ],
+      "input": {
+        "isSingaporeCitizen": true,
+        "age": "30",
+        "assessableIncomeSgd": "30000.00",
+        "homeAnnualValueSgd": "15000.00",
+        "propertiesOwned": "1",
+        "flatType": "4"
+      },
+      "expected": {
+        "gstvEligible": true,
+        "gstvCashSgd": "850",
+        "cdcHouseholdSgd": "800",
+        "uSaveAnnualSgd": "450",
+        "totalHouseholdEstimateSgd": "2100"
+      },
+      "derivation": [
+        "LAW-SPEC Case 1: SC=true, age=30>=21, AI=30000<=39000, properties=1<=1 -> eligible",
+        "AV=15000<=21000 -> GSTV Cash = S$850",
+        "CDC Vouchers 2026 = S$300 Jan + S$500 Jun = S$800",
+        "4-room FY2026 U-Save baseline = S$450; combined = 450 + 850 + 800 = S$2,100"
+      ]
+    },
+    {
+      "id": "SG-LAW-CASE2-GSTV-450-AI-CEIL",
+      "kind": "boundary",
+      "origin": "official-example",
+      "ruleVersion": "sg-2026",
+      "evaluationDate": "2026-08-01",
+      "sourceRefs": [
+        "https://www.govbenefits.gov.sg/about-us/gst-voucher/"
+      ],
+      "input": {
+        "isSingaporeCitizen": true,
+        "age": "30",
+        "assessableIncomeSgd": "39000.00",
+        "homeAnnualValueSgd": "25000.00",
+        "propertiesOwned": "1",
+        "flatType": "4"
+      },
+      "expected": {
+        "gstvEligible": true,
+        "gstvCashSgd": "450"
+      },
+      "derivation": [
+        "LAW-SPEC Case 2: AI=39000 exact inclusive ceiling -> eligible",
+        "21000 < AV=25000 <= 31000 -> GSTV Cash = S$450"
+      ]
+    },
+    {
+      "id": "SG-LAW-CASE3-GSTV-0-AI-OVER",
+      "kind": "boundary",
+      "origin": "official-example",
+      "ruleVersion": "sg-2026",
+      "evaluationDate": "2026-08-01",
+      "sourceRefs": [
+        "https://www.govbenefits.gov.sg/about-us/gst-voucher/"
+      ],
+      "input": {
+        "isSingaporeCitizen": true,
+        "age": "30",
+        "assessableIncomeSgd": "40000.00",
+        "homeAnnualValueSgd": "15000.00",
+        "propertiesOwned": "1",
+        "flatType": "4"
+      },
+      "expected": {
+        "gstvEligible": false,
+        "gstvCashSgd": "0"
+      },
+      "derivation": [
+        "LAW-SPEC Case 3: AI=40000 > 39000 ceiling -> ineligible -> GSTV Cash = S$0"
+      ]
+    },
+    {
+      "id": "SG-LAW-CASE4-GSTV-0-AV-OVER",
+      "kind": "boundary",
+      "origin": "official-example",
+      "ruleVersion": "sg-2026",
+      "evaluationDate": "2026-08-01",
+      "sourceRefs": [
+        "https://www.govbenefits.gov.sg/about-us/gst-voucher/"
+      ],
+      "input": {
+        "isSingaporeCitizen": true,
+        "age": "30",
+        "assessableIncomeSgd": "25000.00",
+        "homeAnnualValueSgd": "35000.00",
+        "propertiesOwned": "1",
+        "flatType": "private"
+      },
+      "expected": {
+        "gstvEligible": true,
+        "gstvCashSgd": "0",
+        "uSaveAnnualSgd": "0",
+        "totalHouseholdEstimateSgd": "800"
+      },
+      "derivation": [
+        "LAW-SPEC Case 4: AV=35000 > 31000 -> GSTV Cash = S$0",
+        "Private property -> U-Save = S$0; CDC = S$800 -> combined = S$800"
+      ]
+    },
+    {
+      "id": "SG-LAW-CASE5-CDC-800",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "sg-2026",
+      "evaluationDate": "2026-06-15",
+      "sourceRefs": [
+        "https://vouchers.cdc.gov.sg/"
+      ],
+      "input": {
+        "isSingaporeCitizen": true,
+        "age": "20",
+        "assessableIncomeSgd": "50000.00",
+        "homeAnnualValueSgd": "40000.00",
+        "propertiesOwned": "2",
+        "flatType": "private"
+      },
+      "expected": {
+        "gstvEligible": false,
+        "gstvCashSgd": "0",
+        "cdcJanSgd": "300",
+        "cdcJunSgd": "500",
+        "cdcHouseholdSgd": "800"
+      },
+      "derivation": [
+        "LAW-SPEC Case 5: SC household receives CDC Vouchers 2026 S$300 Jan + S$500 Jun = S$800",
+        "Age 20 < 21, AI > 39000, properties > 1 -> GSTV Cash = S$0"
+      ]
+    },
+    {
+      "id": "SG-LAW-NON-CITIZEN-0",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "sg-2026",
+      "evaluationDate": "2026-08-01",
+      "sourceRefs": [
+        "https://www.govbenefits.gov.sg/about-us/gst-voucher/",
+        "https://vouchers.cdc.gov.sg/"
+      ],
+      "input": {
+        "isSingaporeCitizen": false,
+        "age": "35",
+        "assessableIncomeSgd": "20000.00",
+        "homeAnnualValueSgd": "15000.00",
+        "propertiesOwned": "0"
+      },
+      "expected": {
+        "gstvEligible": false,
+        "gstvCashSgd": "0",
+        "cdcJanSgd": "0",
+        "cdcJunSgd": "0",
+        "cdcHouseholdSgd": "0"
+      },
+      "derivation": [
+        "isSingaporeCitizen=false -> ineligible for GSTV Cash (S$0) and CDC Vouchers (S$0)"
+      ]
+    },
+    {
+      "id": "SG-DINING-PP-100-FWD",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "sg-2026",
+      "evaluationDate": "2026-05-01",
+      "sourceRefs": [
+        "https://www.iras.gov.sg/taxes/goods-services-tax-(gst)/charging-gst-(output-tax)/when-to-charge-gst/charging-gst-on-service-charge"
+      ],
+      "input": {
+        "chargeMode": "plusplus",
+        "billDirection": "forward",
+        "billAmount": "100.00",
+        "pax": "1",
+        "voucherOffset": "0.00"
+      },
+      "expected": {
+        "billBase": "10000",
+        "billSc": "1000",
+        "billSubWithSc": "11000",
+        "billGst": "990",
+        "billTotal": "11990",
+        "payable": "11990",
+        "perPax": "11990",
+        "billNominalPctBps": "1990",
+        "billEffectivePctBps": "1990"
+      },
+      "derivation": [
+        "IRAS official example: base = S$100.00 (10000 cents)",
+        "10% service charge = S$10.00 (1000 cents); subtotal = S$110.00",
+        "9% GST on S$110.00 = S$9.90 (990 cents); total = S$119.90 (11990 cents)"
+      ]
+    },
+    {
+      "id": "SG-DINING-PP-11990-REV-3PAX",
+      "kind": "historical-regression",
+      "origin": "historical-regression",
+      "ruleVersion": "sg-2026",
+      "evaluationDate": "2026-05-01",
+      "sourceRefs": [
+        "SG-CDC-GST-P2-001",
+        "https://www.iras.gov.sg/taxes/goods-services-tax-(gst)/charging-gst-(output-tax)/when-to-charge-gst/charging-gst-on-service-charge"
+      ],
+      "input": {
+        "chargeMode": "plusplus",
+        "billDirection": "reverse",
+        "billAmount": "119.90",
+        "pax": "3",
+        "voucherOffset": "0.00"
+      },
+      "expected": {
+        "billBase": "10000",
+        "billSc": "1000",
+        "billSubWithSc": "11000",
+        "billGst": "990",
+        "billTotal": "11990",
+        "payable": "11990",
+        "splitHighCents": "3997",
+        "splitHighCount": "2",
+        "splitLowCents": "3996",
+        "splitLowCount": "1"
+      },
+      "derivation": [
+        "Reverse 11990 * 1000 / 1199 = 10000 cents base, SC = 1000, GST = 990",
+        "SG-CDC-GST-P2-001: 11990 / 3 = 3996 remainder 2",
+        "Exact split: 2 pax pay S$39.97 (3997) + 1 pax pays S$39.96 (3996) = 11990 cents"
+      ]
+    },
+    {
+      "id": "SG-DINING-PP-100-VOUCHER10-3PAX",
+      "kind": "historical-regression",
+      "origin": "historical-regression",
+      "ruleVersion": "sg-2026",
+      "evaluationDate": "2026-05-01",
+      "sourceRefs": [
+        "SG-CDC-GST-P2-001"
+      ],
+      "input": {
+        "chargeMode": "plusplus",
+        "billDirection": "forward",
+        "billAmount": "100.00",
+        "pax": "3",
+        "voucherOffset": "10.00"
+      },
+      "expected": {
+        "billTotal": "11990",
+        "appliedOffset": "1000",
+        "payable": "10990",
+        "splitHighCents": "3664",
+        "splitHighCount": "1",
+        "splitLowCents": "3663",
+        "splitLowCount": "2"
+      },
+      "derivation": [
+        "Total = 11990 cents; offset = 1000 cents -> payable = 10990 cents",
+        "10990 / 3 = 3663 remainder 1 -> 1 pax pays S$36.64 + 2 pax pay S$36.63 = 10990 cents"
+      ]
+    },
+    {
+      "id": "SG-DINING-NETT-VOUCHER-CAP",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "sg-2026",
+      "evaluationDate": "2026-05-01",
+      "sourceRefs": [
+        "sg-cdc-gst/tools/verify.mjs"
+      ],
+      "input": {
+        "chargeMode": "nett",
+        "billDirection": "forward",
+        "billAmount": "10.00",
+        "pax": "1",
+        "voucherOffset": "99.00"
+      },
+      "expected": {
+        "billBase": "1000",
+        "billSc": "0",
+        "billGst": "0",
+        "billTotal": "1000",
+        "appliedOffset": "1000",
+        "payable": "0",
+        "perPax": "0"
+      },
+      "derivation": [
+        "Nett bill = S$10.00; voucher S$99.00 capped at billTotal S$10.00 -> payable S$0.00"
+      ]
+    },
+    {
+      "id": "SG-GST-9PCT-EXCL-100",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "sg-2026",
+      "evaluationDate": "2026-05-01",
+      "sourceRefs": [
+        "https://www.iras.gov.sg/taxes/goods-services-tax-(gst)/charging-gst-(output-tax)/when-to-charge-gst/charging-gst-on-service-charge"
+      ],
+      "input": {
+        "gstDirection": "excl_to_incl",
+        "gstAmount": "100.00"
+      },
+      "expected": {
+        "gstExclusive": "10000",
+        "gstTax": "900",
+        "gstInclusive": "10900"
+      },
+      "derivation": [
+        "100.00 * 9% = 9.00; inclusive = 109.00 (10900 cents)"
+      ]
+    },
+    {
+      "id": "SG-GST-9PCT-INCL-3755",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "sg-2026",
+      "evaluationDate": "2026-05-01",
+      "sourceRefs": [
+        "sg-cdc-gst/tools/verify.mjs"
+      ],
+      "input": {
+        "gstDirection": "incl_to_excl",
+        "gstAmount": "37.55"
+      },
+      "expected": {
+        "gstExclusive": "3445",
+        "gstTax": "310",
+        "gstInclusive": "3755"
+      },
+      "derivation": [
+        "3755 * 100 / 109 = 3444.9541... -> HALF_UP = 3445 cents (S$34.45)",
+        "GST = 3755 - 3445 = 310 cents (S$3.10); 3445 + 310 === 3755"
+      ]
+    },
+    {
+      "id": "SG-DINING-GST-ONLY-FWD",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "sg-2026",
+      "evaluationDate": "2026-05-01",
+      "sourceRefs": [
+        "https://www.iras.gov.sg/taxes/goods-services-tax-(gst)/charging-gst-(output-tax)/when-to-charge-gst/charging-gst-on-service-charge"
+      ],
+      "input": {
+        "chargeMode": "gst_only",
+        "billDirection": "forward",
+        "billAmount": "50.00",
+        "pax": "2",
+        "voucherOffset": "0.00"
+      },
+      "expected": {
+        "billBase": "5000",
+        "billSc": "0",
+        "billGst": "450",
+        "billTotal": "5450",
+        "payable": "5450",
+        "perPax": "2725",
+        "billNominalPctBps": "900"
+      },
+      "derivation": [
+        "No service charge; 9% GST on S$50.00 = S$4.50 -> total S$54.50; 2 pax = S$27.25 each"
+      ]
+    },
+    {
+      "id": "SG-DINING-PP-100-4PAX",
+      "kind": "historical-regression",
+      "origin": "historical-regression",
+      "ruleVersion": "sg-2026",
+      "evaluationDate": "2026-05-01",
+      "sourceRefs": [
+        "SG-CDC-GST-P2-001"
+      ],
+      "input": {
+        "chargeMode": "plusplus",
+        "billDirection": "forward",
+        "billAmount": "100.00",
+        "pax": "4",
+        "voucherOffset": "0.00"
+      },
+      "expected": {
+        "billTotal": "11990",
+        "payable": "11990",
+        "splitHighCents": "2998",
+        "splitHighCount": "2",
+        "splitLowCents": "2997",
+        "splitLowCount": "2"
+      },
+      "derivation": [
+        "11990 / 4 = 2997 remainder 2 -> 2 pax pay S$29.98 + 2 pax pay S$29.97 = 11990 cents"
+      ]
+    }
+  ],
+  "r230Probes": {
+    "amount": {
+      "basis": "SG-GST-AMOUNT-001: Non-negative SGD amounts (2 decimals), comma grouping, full-width digits, max S$100M",
+      "digits": 2,
+      "decimal": ".",
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "max": "10000000000",
+      "grouped": [
+        "1,234.56",
+        123456
+      ],
+      "extra": [
+        [
+          "１００.００",
+          10000
+        ],
+        [
+          "-10.00",
+          null
+        ],
+        [
+          "100.123",
+          null
+        ],
+        [
+          "1,23.00",
+          null
+        ],
+        [
+          "100000000.01",
+          null
+        ],
+        [
+          "100.00",
+          10000
+        ]
+      ]
+    },
+    "fields": {
+      "billAmountField": {
+        "basis": "SG-BILL-FIELD-001: Invalid bill amount retracts payable and recovers cleanly",
+        "field": "billAmount",
+        "outputId": "payable",
+        "valid": [
+          "100.00",
+          11990
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1.00",
+            null
+          ],
+          [
+            "100.123",
+            null
+          ],
+          [
+            "1,2,3",
+            null
+          ],
+          [
+            "100000000.01",
+            null
+          ],
+          [
+            "0",
+            0
+          ],
+          [
+            "100.00",
+            11990
+          ]
+        ]
+      },
+      "paxField": {
+        "basis": "SG-PAX-FIELD-001: Pax must be integer 1..50",
+        "field": "pax",
+        "outputId": "perPax",
+        "valid": [
+          "2",
+          3597
+        ],
+        "cases": [
+          [
+            "0",
+            null
+          ],
+          [
+            "51",
+            null
+          ],
+          [
+            "2.5",
+            null
+          ],
+          [
+            "",
+            null
+          ],
+          [
+            "3",
+            2398
+          ]
+        ]
+      }
+    },
+    "boundaries": {
+      "gstvAiBoundary": {
+        "basis": "SG-GSTV-AI-39K: AI <= S$39,000 inclusive ceiling",
+        "field": "assessableIncomeSgd",
+        "outputId": "gstvCashSgd",
+        "before": [
+          "38999.99",
+          850
+        ],
+        "at": [
+          "39000.00",
+          850
+        ],
+        "after": [
+          "39000.01",
+          0
+        ]
+      },
+      "gstvAvTier1Boundary": {
+        "basis": "SG-GSTV-AV-21K: AV <= S$21,000 -> S$850, > S$21,000 -> S$450",
+        "field": "homeAnnualValueSgd",
+        "outputId": "gstvCashSgd",
+        "before": [
+          "20999.99",
+          850
+        ],
+        "at": [
+          "21000.00",
+          850
+        ],
+        "after": [
+          "21000.01",
+          450
+        ]
+      },
+      "gstvAvTier2Boundary": {
+        "basis": "SG-GSTV-AV-31K: AV <= S$31,000 -> S$450, > S$31,000 -> S$0",
+        "field": "homeAnnualValueSgd",
+        "outputId": "gstvCashSgd",
+        "before": [
+          "30999.99",
+          450
+        ],
+        "at": [
+          "31000.00",
+          450
+        ],
+        "after": [
+          "31000.01",
+          0
+        ]
+      },
+      "gstvAgeBoundary": {
+        "basis": "SG-GSTV-AGE-21: Age >= 21 in payout year",
+        "field": "age",
+        "outputId": "gstvCashSgd",
+        "before": [
+          "20",
+          0
+        ],
+        "at": [
+          "21",
+          850
+        ],
+        "after": [
+          "22",
+          850
+        ]
+      },
+      "gstvPropertiesBoundary": {
+        "basis": "SG-GSTV-PROP-1: Must not own more than 1 property (<= 1)",
+        "field": "propertiesOwned",
+        "outputId": "gstvCashSgd",
+        "before": [
+          "0",
+          850
+        ],
+        "at": [
+          "1",
+          850
+        ],
+        "after": [
+          "2",
+          0
+        ]
+      },
+      "dateRuleSetBoundary": {
+        "basis": "SG-RULESET-2026: Half-open [2026-01-01, 2027-01-01) blocks stale fallback",
+        "field": "evaluationDate",
+        "outputId": "gstvCashSgd",
+        "before": [
+          {
+            "evaluationDate": "2026-12-30"
+          },
+          850
+        ],
+        "at": [
+          {
+            "evaluationDate": "2026-12-31"
+          },
+          850
+        ],
+        "after": [
+          {
+            "evaluationDate": "2027-01-01"
+          },
+          null
+        ]
+      }
+    }
+  }
+}

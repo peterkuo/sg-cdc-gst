@@ -60,3 +60,29 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs sg-cdc-gst
 - **公關佇列**：已透過 `publish-app.mjs sg-cdc-gst --sync --queue` 投遞至 `webApps` 待合批收錄。
 
 - 2026-12-27 (v002): 依 R105/R154 補齊 `[hidden] { display: none !important; }` / `#toast:not(:popover-open):not(.show)` 防護，`stability-lint` 0 錯誤與 `stability-smoke` 8/8 通過。
+
+## v003 本機候選
+
+phase6 wave4 SG-CDC-GST-P2-001 三人分帳合計相差一分 local_candidate。Chrome 與離線版原例、邊界及恢復紀錄見 _codex-review/lifecycle-20261229/phase6/wave4/T4/sg-cdc-gst.json。未提交、發布或獨立驗收。
+
+## 本機交接
+
+phase9 T4 v003 本機靜態增量。0 錯誤、9 警告 → 0 錯誤、2 警告。LAW_META、複核期限缺完整適用起訖、原始複核日及官方依據，兩項保留待查。 Chrome 桌機與手機尺寸、網頁與離線證據見 _codex-review/lifecycle-20261229/phase9/T4/sg-cdc-gst.json。未提交、發布或獨立驗收。
+
+## v003 calculator-kit 同位取代完成紀錄（2027-01-01）
+- **架構換代**：已依 `CALCULATOR-KIT-MIGRATION.md` 12 步 SOP 完成 `calculator-kit v1.1.0` 同位取代，產出 `calc-kit.js`、`calc-descriptor.js`、`tools/calculator-kit/{descriptor.json,calculator-kit.lock.json,calc-kit.css,runtime/*}`、`tools/oracles/index.json`、`tools/batch-profile.json`、`tools/batch-probes.mjs`。
+- **Parity 與舊缺陷修復**：
+  - 保留全部既有功能、3 頁籤、DOM ID、`manifest.webmanifest`（`scope: "./"`、`start_url: "./"`）、`sg-cdc-gst.state.v1` 與 `sg-cdc-gst.language` 儲存鍵、以及 `calc.js` 既有匯出介面。
+  - 承接並完成未提交之 `SG-CDC-GST-P2-001` 整分餘數分配（`119.90 / 3 → S$39.97 × 2 + S$39.96 × 1`；`109.90 / 3 → S$36.64 × 1 + S$36.63 × 2`），並修復複製摘要 `splitText(res, true)` 第二筆金額漏去 `S$` 之格式缺陷。
+  - `copySummary` 補齊 `document.execCommand('copy')` 離線回退（R151/R189）。
+  - 補齊標準 `LAW_META`（`region: "SG"`、`taxYear: 2026`、`effectiveFrom: "2026-01-01"`、`effectiveTo: "2026-12-31"`、`reviewDue: "2027-01-15"`、`timeZone: "Asia/Singapore"`）與低調黃條 `#lawReviewBanner`（逾期保持開放試算不阻擋，R130/R196），消除最後 2 項 `stability-lint` 警告。
+  - 視覺微調：桌機 `1280×800` 首屏完整容納 4 格明細；手機 `390×844` 英文與簡中皆維持 `44px` 單行頁首；手機 `.seg-3` 第 3 鈕（`Nett`）滿版對齊消除孤兒格。
+- **全套驗收結果**：
+  - `check-law-spec.mjs sg-cdc-gst --require-r0-verified`：PASS（`R0-VERIFIED`，2 官方來源、5 獨立抽查）。
+  - 三方對拍（舊引擎 v003 WT × `calculator-kit` × 獨立 BigInt Oracle）：**1,286 / 1,286 PASS**（餐飲拆帳 1,000 + GST 250 + 補助組合 36；0 回歸、0 未決、0 守恆失敗）；11/11 雙向突變測試攔截；`sg-cdc-gst.state.v1` 雙向回退演練 `ok` 與損毀鍵保護 `corrupt-v2-preserved`。
+  - `node --test tools/verify.mjs`：**24/24 PASS**。
+  - `node tools/verify-calc-app.mjs sg-cdc-gst --require-law-spec --smoke`：PASS（14/14 Oracle、9/9 R230 probes、`stability-lint --strict` **0 error / 0 warn**、`stability-smoke` **8/8 gates**）。
+  - 隔離 Chrome 截圖（`1280×800` & `390×844` 含 `en`/`zh-CN`/逾期黃條/`file://offline.html`）：零錯誤、零溢位、零小於 44px 按鈕、`hidViol=0`、R203 最短路徑；自評 **95/100（0 P0/P1）**。
+- **待辦法規追蹤（未擅改既有基準）**：
+  - 本版 `USAVE_FY2026` 維持既有 Budget 2026 基準（1.5×：`S$570/510/450/390/330`，標註 `FY2025 AP max S$760/680/600/520/440`）以確保同年度保真；另查得 2026 年中另有追加支援方案將 FY2026 U-Save 總額推升至 `S$760/680/600/520/440`（涵蓋 2026/10 與 2027/01 撥付），已投遞共通規範待獨立 R0 法規書複核後再另案進版更新。
+  - `reviewDue` 為 `2027-01-15`，屆時須配合上述 U-Save 加碼與 2027 年新年度公告複核。

@@ -18,3 +18,5 @@
 
 ## 📥 近期收件區
 - 2026-12-27：依 Phase 2 全自動批次產線完成 `v001 · Beta` 首版實作與本機驗收，待 GH 發布員統一建倉與推送。
+- 2027-01-01（`v003`）：完成 `calculator-kit v1.1.0` 同位取代（`calc-kit.js`、`calc-descriptor.js`、14 組獨立 Oracle、9 項 R230 探針、1,286 組三方對拍全綠、`stability-lint --strict` 0/0、`stability-smoke` 8/8）；承接並修復 `SG-CDC-GST-P2-001` 整分餘數分配與摘要 `plain` 格式、補齊 `LAW_META` + 逾期黃條（`reviewDue: 2027-01-15`）、修正手機 `zh-CN` 頁首換行至 44px 單行。
+- 2027-01-01（踩坑與待查）：① `calculator-kit` 之 `logic.if`／`lookup.exact` 直接回傳 `$p.*` 字串不會轉為 `BigInt`，導致 `batch-probes.mjs` 型別比對失敗，須透過 `math.add(..., { int: "0" })` 正規化；② `USAVE_FY2026` 暫維持 Budget 2026 基準（1.5×：`S$570/510/450/390/330`），後續查得 2026 年中加碼方案使總額達 `S$760/680/600/520/440`（與 FY2025 相同），須先經獨立 R0 法規書核對後再另案更新（不與本次架構換代混做）。

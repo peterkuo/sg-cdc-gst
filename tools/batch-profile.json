@@ -1,0 +1,69 @@
+{
+  "version": "1.0.0",
+  "sourceVersion": "calculator-kit-1.1.0",
+  "shared": [
+    "calc-kit.js",
+    "tools/calculator-kit/calc-kit.css",
+    "tools/calculator-kit/runtime/json-schema-check.mjs",
+    "tools/calculator-kit/runtime/numeric.mjs",
+    "tools/calculator-kit/runtime/calendar.mjs",
+    "tools/calculator-kit/runtime/guardrails.mjs",
+    "tools/calculator-kit/runtime/primitives.mjs",
+    "tools/calculator-kit/runtime/validate.mjs",
+    "tools/calculator-kit/runtime/engine.mjs",
+    "tools/calculator-kit/runtime/runtime-ui.mjs"
+  ],
+  "artifacts": [
+    "calc-descriptor.js",
+    "tools/calculator-kit/descriptor.json",
+    "tools/calculator-kit/calculator-kit.lock.json",
+    "tools/oracles/index.json"
+  ],
+  "checks": {
+    "amountInput": {
+      "kind": "amount",
+      "basis": "SG-GST-AMOUNT-001: Non-negative SGD amounts (2 decimals), comma grouping, full-width digits, max S$100M",
+      "regional": true
+    },
+    "billAmountField": {
+      "kind": "field",
+      "basis": "SG-BILL-FIELD-001: Invalid bill amount retracts payable and recovers cleanly",
+      "regional": true
+    },
+    "paxField": {
+      "kind": "field",
+      "basis": "SG-PAX-FIELD-001: Pax must be integer 1..50",
+      "regional": true
+    },
+    "gstvAiBoundary": {
+      "kind": "boundary",
+      "basis": "SG-GSTV-AI-39K: AI <= S$39,000 inclusive ceiling",
+      "regional": true
+    },
+    "gstvAvTier1Boundary": {
+      "kind": "boundary",
+      "basis": "SG-GSTV-AV-21K: AV <= S$21,000 -> S$850, > S$21,000 -> S$450",
+      "regional": true
+    },
+    "gstvAvTier2Boundary": {
+      "kind": "boundary",
+      "basis": "SG-GSTV-AV-31K: AV <= S$31,000 -> S$450, > S$31,000 -> S$0",
+      "regional": true
+    },
+    "gstvAgeBoundary": {
+      "kind": "boundary",
+      "basis": "SG-GSTV-AGE-21: Age >= 21 in payout year",
+      "regional": true
+    },
+    "gstvPropertiesBoundary": {
+      "kind": "boundary",
+      "basis": "SG-GSTV-PROP-1: Must not own more than 1 property (<= 1)",
+      "regional": true
+    },
+    "dateRuleSetBoundary": {
+      "kind": "boundary",
+      "basis": "SG-RULESET-2026: Half-open [2026-01-01, 2027-01-01) blocks stale fallback",
+      "regional": true
+    }
+  }
+}

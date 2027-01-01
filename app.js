@@ -66,6 +66,30 @@ function formatSgd(amount, decimals = 2) {
   });
 }
 
+function splitText(res, plain = false) {
+  const list = Array.isArray(res.split) && res.split.length ? res.split : [res.perPax];
+  const first = list[0];
+  const count = list.filter(value => value === first).length;
+  const fmt = plain ? formatPlainSgd : formatSgd;
+  return count === list.length
+    ? fmt(first)
+    : fmt(first) + ' × ' + count + ' + ' + fmt(list[count]) + ' × ' + (list.length - count);
+}
+
+function renderLawReviewBanner(t) {
+  const banner = el('lawReviewBanner');
+  if (!banner) return;
+  const notice = typeof checkReviewDue === 'function' ? checkReviewDue() : { due: false };
+  if (!notice.due) {
+    banner.hidden = true;
+    return;
+  }
+  banner.hidden = false;
+  banner.textContent = (t.lawReviewDue || 'Rates from {year} passed review date {due}. Verify official sources.')
+    .replace('{year}', String(LAW_META.taxYear))
+    .replace('{due}', String(LAW_META.reviewDue));
+}
+
 function formatPlainSgd(amount, decimals = 2) {
   const n = Number(amount) || 0;
   return n.toLocaleString('en-US', {
@@ -198,6 +222,7 @@ function renderTierTable(t) {
 function render() {
   const code = currentLang();
   const t = messages[code];
+  renderLawReviewBanner(t);
 
   el('tabBill').setAttribute('aria-selected', String(state.activeTab === 'bill'));
   el('tabGst').setAttribute('aria-selected', String(state.activeTab === 'gst'));
@@ -225,7 +250,7 @@ function render() {
     el('heroLabel').textContent = res.pax > 1
       ? t.heroBillPerPax.replace('{n}', String(res.pax))
       : t.heroBillSingle;
-    el('heroValue').textContent = formatSgd(res.perPax);
+    el('heroValue').textContent = splitText(res);
     el('heroSub').textContent = res.appliedOffset > 0
       ? t.heroBillSubOffset
           .replace('{offset}', formatPlainSgd(res.appliedOffset))
@@ -522,7 +547,7 @@ el('copySummary').onclick = async () => {
       .replace('{gst}', formatPlainSgd(res.gst))
       .replace('{total}', formatPlainSgd(res.payable))
       .replace('{pax}', String(res.pax))
-      .replace('{perPax}', formatPlainSgd(res.perPax));
+      .replace('{perPax}', splitText(res, true));
   } else if (state.activeTab === 'gst') {
     const res = computeGstConversion({
       amount: state.gstAmount,
@@ -552,13 +577,24 @@ el('copySummary').onclick = async () => {
       .replace('{total}', formatPlainSgd(res.totalHouseholdEstimate, 0));
   }
 
-  try {
-    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    try {
       await navigator.clipboard.writeText(text);
       showToast(t.copied);
-    } else {
-      showToast(t.copyFallback);
-    }
+      return;
+    } catch {}
+  }
+  try {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.append(area);
+    area.select();
+    const ok = document.execCommand('copy');
+    area.remove();
+    showToast(ok ? t.copied : t.copyFallback);
   } catch {
     showToast(t.copyFallback);
   }

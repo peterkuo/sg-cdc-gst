@@ -19,15 +19,16 @@
 * { box-sizing: border-box }
 
 [hidden] { display: none !important; }
-:root { --top-gap: 40px }
+:root { --top-gap: 24px }
 @supports (height: 1svh) {
-  :root { --top-gap: clamp(40px, 6svh, 72px) }
+  :root { --top-gap: clamp(18px, 2.8svh, 32px) }
 }
 @media (max-height: 500px) {
-  :root { --top-gap: 28px }
+  :root { --top-gap: 16px }
 }
 
 body {
+  grid-template-columns: minmax(0, 1fr);
   margin: 0;
   padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
   min-height: 100vh;
@@ -37,10 +38,11 @@ body {
 }
 
 main {
+  grid-template-columns: minmax(0, 1fr);
   width: min(100%, 46rem);
   min-width: 0;
   display: grid;
-  gap: 12px;
+  gap: 9px;
   align-content: start;
 }
 
@@ -49,31 +51,39 @@ main {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
 }
 
 .brand {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 1px;
   min-width: 0;
+  flex: 1 1 auto;
 }
 
 .title-row {
   display: flex;
   align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
+  gap: 6px;
+  flex-wrap: nowrap;
+  min-width: 0;
 }
 
 .title-row strong {
-  font-size: 1.08rem;
+  font-size: clamp(0.95rem, 3.8vw, 1.08rem);
   font-weight: 700;
   letter-spacing: -0.01em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
 }
 
 .region-badge {
-  font-size: 0.72rem;
+  flex: none;
+  white-space: nowrap;
+  font-size: 0.7rem;
   font-weight: 600;
   padding: 2px 7px;
   border-radius: 999px;
@@ -99,6 +109,7 @@ main {
   align-items: center;
   gap: 8px;
   margin-inline-start: auto;
+  flex: none;
 }
 
 button, select, input[type="number"], #offline {
@@ -151,16 +162,27 @@ button:active { filter: brightness(0.92) }
 }
 
 .card {
+  grid-template-columns: minmax(0, 1fr);
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  padding: 14px 16px;
+  padding: 12px 14px;
   display: grid;
-  gap: 12px;
+  gap: 9px;
   min-width: 0;
 }
 
 .card[hidden] { display: none }
+
+.law-banner {
+  background: var(--gold-soft);
+  border: 1px solid #d9bf88;
+  color: var(--gold);
+  border-radius: 11px;
+  padding: 8px 12px;
+  font-size: 0.84rem;
+  line-height: 1.4;
+}
 
 .hero-card { gap: 8px }
 
@@ -213,6 +235,7 @@ button:active { filter: brightness(0.92) }
 .accent-text { color: var(--accent) }
 
 .field {
+  grid-template-columns: minmax(0, 1fr);
   display: grid;
   gap: 6px;
   min-width: 0;
@@ -430,6 +453,7 @@ button:active { filter: brightness(0.92) }
 
 @media (max-width: 600px) {
   .seg-3 { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .seg-3 > :nth-child(3):last-child { grid-column: 1 / -1 }
   .seg-2 { grid-template-columns: 1fr }
   .split-grid { grid-template-columns: 1fr }
   .breakdown-grid, .breakdown-3 { grid-template-columns: repeat(2, minmax(0, 1fr)) }
@@ -541,3 +565,9 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
     scroll-behavior: auto !important;
   }
 }
+
+@media (max-width: 600px) {
+  :root { --top-gap: 12px; }
+}
+
+dialog #language { max-width: 100%; min-height: 44px; margin-block: 8px; }
